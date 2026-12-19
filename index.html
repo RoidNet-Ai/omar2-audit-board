@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=29">
+<link rel="icon" href="assets/icon-512.png?v=30">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=29") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=29") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=30") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=30") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -111,6 +111,8 @@ header.bar .spacer{flex:1}
   background:rgba(11,16,32,.05); border-radius:8px; padding:6px 8px; margin:8px 0 4px}
 .kpi.nochart{min-height:96px; align-self:start}
 @media (min-width:1101px){ .hero .kpis .kpi.act{grid-column:span 2} }
+.kpi .sevmini{font:700 11px/1.5 var(--f); color:rgba(239,236,230,.8)}
+.kpi .sevmini .dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-inline-end:4px}
 .kpi .share{font:700 11px/1.4 var(--f); color:#0B6B4A}
 .kpi .share.ios{color:#B4471E}
 .kpi.act{cursor:pointer}
@@ -429,7 +431,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=29" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=30" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -438,14 +440,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v29 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v30 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=29" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=30" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -744,7 +746,8 @@ function renderChrome(){
           info: `مجموع مبيعات آبل ${fmtMoney(app)} + مبيعات Google Play ${fmtMoney(playSales.usd.total)} · آخر ${RANGE} يومًا · لا يشمل الإعلانات` })]
       : []),
     card({ lab: 'مشاكل مفتوحة', val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '', cls: 'act', act: 'problems',
-           info: `الحالة الآن، لا تتغيّر مع الفترة · خطر ${sevCount('high')+sevCount('blocker')} · متوسط ${sevCount('medium')} · منخفض ${sevCount('low')}` })
+           delta: `<span class="sevmini"><span class="dot r"></span>${sevCount('high')+sevCount('blocker')} خطر · <span class="dot l"></span>${sevCount('medium')} متوسط · <span class="dot c"></span>${sevCount('low')} منخفض</span>`,
+           info: 'الحالة الآن، لا تتغيّر مع الفترة · اضغط للانتقال إلى قائمة المشاكل' })
   ].join('');
 
   const kpisEl = document.getElementById('kpis');
