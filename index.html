@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=5">
+<link rel="icon" href="assets/icon-512.png?v=6">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=5") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=5") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=6") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=6") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -278,7 +278,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=5" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=6" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -287,14 +287,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v5 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v6 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand">
-      <img src="assets/logo-navy.svg?v=5" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=6" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -354,20 +354,27 @@ function saveState(){ localStorage.setItem(LS_STATE, JSON.stringify(STATE)) }
 
 /* ---------- crypto ---------- */
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function derive(pass, salt){
-  const enc = new TextEncoder();
-  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    {name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'},
-    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
-}
-async function decryptBoard(pass){
+const b64u = s => { s = (s||'').replace(/-/g,'+').replace(/_/g,'/'); while(s.length % 4) s += '='; return b64(s); };
+const LS_KEY = 'omar2.board.key.v1';
+
+async function loadPack(){
   const res = await fetch('data/board.enc.json', {cache:'no-store'});
-  if(!res.ok) throw new Error('no data');
-  const pack = await res.json();
-  const key = await derive(pass, b64(pack.salt));
+  if(!res.ok) throw new Error('data ' + res.status);
+  return res.json();
+}
+async function decryptWithRaw(K, pack){
+  const key = await crypto.subtle.importKey('raw', K, {name:'AES-GCM'}, false, ['decrypt']);
   const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(pack.nonce)}, key, b64(pack.ct));
   return JSON.parse(new TextDecoder().decode(plain));
+}
+async function keyFromPass(pass, pack){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const wk = await crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt:b64(pack.wrap.salt), iterations:250000, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const raw = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(pack.wrap.nonce)}, wk, b64(pack.wrap.ct));
+  return new Uint8Array(raw);
 }
 
 /* ---------- formatting ---------- */
@@ -819,36 +826,36 @@ document.getElementById('export').addEventListener('click', async ()=>{
     const b=document.getElementById('export'); const t=b.textContent; b.textContent='تم النسخ ✓'; setTimeout(()=>b.textContent=t,1600);
   }catch(e){ prompt('انسخ هذا النص وأرسله لعمر ٢:', JSON.stringify(payload)) }
 });
-document.getElementById('lockbtn').addEventListener('click', ()=>{ localStorage.removeItem(LS_PASS); location.reload() });
+document.getElementById('lockbtn').addEventListener('click', ()=>{ localStorage.removeItem(LS_KEY); location.reload() });
 
 /* ---------- boot ---------- */
-async function unlock(rawPass, remember){
+function showBoard(){
+  document.getElementById('lock').style.display = 'none';
+  document.getElementById('app').hidden = false;
+  renderAll();
+}
+async function unlockWithKey(K){
+  const pack = await loadPack();
+  DATA = await decryptWithRaw(K, pack);
+  showBoard();
+}
+async function unlockWithPass(rawPass){
   const pass = normalizePass(rawPass);
   let pack;
+  try{ pack = await loadPack(); }
+  catch(e){ document.getElementById('err').textContent = 'لم تُحمّل بيانات اللوحة. حدّث الصفحة.'; return; }
   try{
-    const res = await fetch('data/board.enc.json', {cache:'no-store'});
-    if(!res.ok) throw new Error('data ' + res.status);
-    pack = await res.json();
+    const K = await keyFromPass(pass, pack);
+    DATA = await decryptWithRaw(K, pack);
+    localStorage.setItem(LS_KEY, Array.from(K).map(b=>b.toString(16).padStart(2,'0')).join(''));
+    showBoard();
   }catch(e){
-    document.getElementById('err').textContent = 'لم تُحمّل بيانات اللوحة (' + e.message + '). حدّث الصفحة.';
-    return;
-  }
-  try{
-    const key = await derive(pass, b64(pack.salt));
-    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(pack.nonce)}, key, b64(pack.ct));
-    DATA = JSON.parse(new TextDecoder().decode(plain));
-    if(remember) localStorage.setItem(LS_PASS, pass);
-    document.getElementById('lock').style.display='none';
-    document.getElementById('app').hidden = false;
-    renderAll();
-  }catch(e){
-    document.getElementById('err').textContent = 'كلمة السر غير صحيحة (' + (e.name||'error') + ').';
-    localStorage.removeItem(LS_PASS);
+    document.getElementById('err').textContent = 'كلمة السر لا تطابق بيانات اللوحة.';
   }
 }
 document.getElementById('go').addEventListener('click', ()=>{
   const v = document.getElementById('pw').value;
-  if(normalizePass(v)) unlock(v, true);
+  if(normalizePass(v)) unlockWithPass(v);
 });
 document.getElementById('eye')?.addEventListener('click', ()=>{
   const f = document.getElementById('pw');
@@ -857,9 +864,28 @@ document.getElementById('eye')?.addEventListener('click', ()=>{
 });
 document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('go').click() });
 (async function(){
-  const saved = localStorage.getItem(LS_PASS);
-  if(saved) unlock(saved, false);
-})();
-</script>
+  // 1) one-tap link: the key rides in the fragment, never sent to a server
+  const m = /(?:^#|&)k=([A-Za-z0-9_-]+)/.exec(location.hash || '');
+  if(m){
+    try{
+      const K = b64u(m[1]);
+      localStorage.setItem(LS_KEY, Array.from(K).map(b=>b.toString(16).padStart(2,'0')).join(''));
+      history.replaceState(null, '', location.pathname + location.search);
+      await unlockWithKey(K);
+      return;
+    }catch(e){
+      document.getElementById('err').textContent = 'الرابط لا يطابق بيانات اللوحة.';
+    }
+  }
+  // 2) remembered key on this device
+  const saved = localStorage.getItem(LS_KEY);
+  if(saved){
+    try{
+      await unlockWithKey(Uint8Array.from(saved.match(/.{2}/g).map(h=>parseInt(h,16))));
+      return;
+    }catch(e){ localStorage.removeItem(LS_KEY); }
+  }
+  // 3) passcode box
+})();</script>
 </body>
 </html>
