@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=30">
+<link rel="icon" href="assets/icon-512.png?v=31">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=30") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=30") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=31") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=31") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -110,7 +110,7 @@ header.bar .spacer{flex:1}
 .kpi .ev{position:relative; z-index:2; font:600 10.5px/1.45 var(--f); color:rgba(11,16,32,.62);
   background:rgba(11,16,32,.05); border-radius:8px; padding:6px 8px; margin:8px 0 4px}
 .kpi.nochart{min-height:96px; align-self:start}
-@media (min-width:1101px){ .hero .kpis .kpi.act{grid-column:span 2} }
+
 .kpi .sevmini{font:700 11px/1.5 var(--f); color:rgba(239,236,230,.8)}
 .kpi .sevmini .dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-inline-end:4px}
 .kpi .share{font:700 11px/1.4 var(--f); color:#0B6B4A}
@@ -431,7 +431,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=30" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=31" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -440,14 +440,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v30 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v31 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=30" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=31" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -722,10 +722,14 @@ function renderChrome(){
     </div>`;
 
   document.getElementById('kpis').innerHTML = [
-    card({ lab: inst>0?'التثبيتات':'تنزيلات آبل', val: fmtN(inst>0?inst:appleUnits), unit: inst>0?'تثبيت':'تنزيل',
+    card({ lab: 'تثبيتات Google Play', val: fmtN(inst), unit: 'تثبيت',
            delta: deltaHtml(trendOf(flatten(instSeries,'installs'),'installs')),
-           spark: sparkline((inst>0?instSeries.map(r=>r.installs):sumSeries('apple','units').map(r=>r.units)),{w:150,h:44,color:'#19D3FF',fluid:true}),
+           spark: sparkline(instSeries.map(r=>r.installs),{w:150,h:44,color:'#19D3FF',fluid:true}),
            info: `Google Play، تقارير التثبيت · آخر ${RANGE} يومًا · آخر يوم بيانات ${lastPlay||'-'}` }),
+    card({ lab: 'تحميلات آبل', val: fmtN(appleUnits), unit: 'تحميل',
+           delta: deltaHtml(trendOf(sumSeries('apple','units'),'units')),
+           spark: sparkline(sumSeries('apple','units').map(r=>r.units),{w:150,h:44,color:'#0B1020',fluid:true}),
+           info: `App Store Connect، تقرير المبيعات · إجمالي الوحدات بكل التحميلات المجانية · آخر ${RANGE} يومًا · لا يُجمع مع تثبيتات بلاي لأن المصدرين يعدّان شيئًا مختلفًا` }),
     card({ lab: 'إعلانات AdMob', val: fmtMoney(adm), unit: 'USD',
            delta: deltaHtml(trendOf(flatten(admSeries,'amount'),'amount')),
            spark: sparkline(admSeries.map(r=>r.amount),{w:150,h:44,color:'#0B1020',fluid:true}),
