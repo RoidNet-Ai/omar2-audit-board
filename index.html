@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=43">
+<link rel="icon" href="assets/icon-512.png?v=44">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=43") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=43") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=44") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=44") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -99,7 +99,9 @@ header.bar .spacer{flex:1}
 }
 .hero .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:stretch}
 .hero .kpis .kpi{background:var(--paper); color:var(--ink); display:flex; flex-direction:column; min-height:150px}
-.hero .kpis .kpi .lab{font:700 11.5px/1.2 var(--f); color:rgba(11,16,32,.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hero .kpis .kpi .lab{display:flex; align-items:center; gap:7px; font:700 11.5px/1.2 var(--f); color:rgba(11,16,32,.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hero .kpis .kdot{width:9px; height:9px; border-radius:3px; background:var(--k); flex:0 0 auto}
+.hero .kpis .kpi::after{content:""; position:absolute; inset-inline:0; top:0; height:3px; background:var(--k); border-radius:var(--r) var(--r) 0 0; opacity:.9}
 .hero .kpis .valrow{display:flex; align-items:baseline; gap:8px; margin-top:6px; flex-wrap:wrap}
 .hero .kpis .val{font:800 clamp(19px,1.5vw,25px)/1.1 var(--f); color:var(--ink); white-space:nowrap}
 .hero .kpis .val .u{font:700 10.5px/1 var(--f); color:rgba(11,16,32,.45); margin-inline-start:4px}
@@ -107,7 +109,8 @@ header.bar .spacer{flex:1}
 .hero .kpis .spark{margin-top:auto; padding-top:10px}
 .hero .kpis .spark svg{width:100%; height:44px; display:block}
 .hero .kpis .kpi.nochart{min-height:104px}
-.hero .kpis .kpi.focus{border:1px solid rgba(224,103,47,.35); box-shadow:0 0 0 3px rgba(224,103,47,.06)}
+.hero .kpis .kpi.focus{background:rgba(255,92,57,.06); border:1px solid rgba(255,92,57,.35)}
+.hero .kpis .kpi.focus .val{color:#B4471E}
 .hero .kpis .kpi.focus .val{font-size:clamp(21px,1.7vw,27px)}
 .hero .kpis .sevmini{font:800 11px/1.4 var(--f); color:rgba(11,16,32,.6)}
 @media (max-width:1100px){ .hero .kpis{grid-template-columns:repeat(3,1fr)} }
@@ -492,7 +495,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=43" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=44" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -501,14 +504,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v43 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v44 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=43" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=44" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -794,11 +797,11 @@ function renderChrome(){
   const adImpr = p => adDays.reduce((a,day)=>{ const c=((DATA.admob_platform||{}).daily||{})[p]||{}; return a + ((c[day]||[0,0])[1]||0); },0);
   const adShare = p => { const a=(adSplit&&adSplit.Android)||0, i=(adSplit&&adSplit.iOS)||0, t=a+i;
     return t ? Math.round(((p==='iOS'?i:a)/t)*100) : 0; };
-  const adSpark = p => sparkline(adSeriesFor(p),{w:200,h:44,color:'#19D3FF',fluid:true});
+  const adSpark = p => sparkline(adSeriesFor(p),{w:200,h:44,color:p==='iOS'?'#FBBF24':'#34D399',fluid:true});
 
   const L = (arr) => arr.map(x=>`<span class="ln">${x}</span>`).join('');
-  const card = (o) => `<div class="kpi ${o.cls||''}" ${o.act?`data-act="${o.act}" role="button" tabindex="0"`:''}>
-      <div class="lab">${o.lab}</div>
+  const card = (o) => `<div class="kpi ${o.cls||''}" style="--k:${o.color||'#19D3FF'}" ${o.act?`data-act="${o.act}" role="button" tabindex="0"`:''}>
+      <div class="lab"><span class="kdot"></span>${o.lab}</div>
       <div class="valrow"><span class="val">${o.val}${o.unit?`<span class="u">${o.unit}</span>`:''}</span>${o.delta?`<span class="dv">${o.delta}</span>`:''}</div>
       <div class="spark">${o.spark||''}</div>
       <button class="infobtn" data-info aria-label="المصدر">i</button>
@@ -806,28 +809,28 @@ function renderChrome(){
     </div>`;
 
   document.getElementById('kpis').innerHTML = [
-    card({ lab: 'تثبيتات Google Play', val: fmtN(inst), unit: 'تثبيت',
+    card({ lab: 'تثبيتات Google Play', color:'#19D3FF', val: fmtN(inst), unit: 'تثبيت',
            delta: deltaHtml(trendOf(flatten(instSeries,'installs'),'installs')),
            spark: sparkline(instSeries.map(r=>r.installs),{w:200,h:44,color:'#19D3FF',fluid:true}),
            info: L(['<span class="evh">تثبيتات Google Play</span>', 'المصدر: تقارير تثبيت Play', `الفترة: آخر ${RANGE} يومًا`, `آخر يوم بيانات: ${lastPlay||'-'}`]) }),
-    card({ lab: 'تحميلات آبل', val: fmtN(appleUnits), unit: 'تحميل',
+    card({ lab: 'تحميلات آبل', color:'#A78BFA', val: fmtN(appleUnits), unit: 'تحميل',
            delta: deltaHtml(trendOf(sumSeries('apple','units'),'units')),
-           spark: sparkline(sumSeries('apple','units').map(r=>r.units),{w:200,h:44,color:'#19D3FF',fluid:true}),
+           spark: sparkline(sumSeries('apple','units').map(r=>r.units),{w:200,h:44,color:'#A78BFA',fluid:true}),
            info: L(['<span class="evh">تحميلات آبل</span>', 'المصدر: تقرير مبيعات App Store Connect', `الفترة: آخر ${RANGE} يومًا`, 'إجمالي الوحدات، تشمل المجانية']) }),
-    card({ lab: 'إعلانات AdMob', val: fmtMoney(adm), unit: 'USD',
+    card({ lab: 'إعلانات AdMob', color:'#2DD4BF', val: fmtMoney(adm), unit: 'USD',
            delta: deltaHtml(trendOf(flatten(admSeries,'amount'),'amount')),
-           spark: sparkline(admSeries.map(r=>r.amount),{w:200,h:44,color:'#19D3FF',fluid:true}),
+           spark: sparkline(admSeries.map(r=>r.amount),{w:200,h:44,color:'#2DD4BF',fluid:true}),
            info: L(['<span class="evh">إعلانات AdMob</span>', 'المصدر: AdMob API', `الفترة: آخر ${RANGE} يومًا`, `أندرويد ${fmtMoney((adSplit&&adSplit.Android)||0)} + iOS ${fmtMoney((adSplit&&adSplit.iOS)||0)}`]) }),
-    card({ lab: 'إعلانات أندرويد', val: fmtMoney((adSplit&&adSplit.Android)||0), unit: 'USD',
+    card({ lab: 'إعلانات أندرويد', color:'#34D399', val: fmtMoney((adSplit&&adSplit.Android)||0), unit: 'USD',
            spark: adSpark('Android'),
            info: L(['<span class="evh">إعلانات أندرويد</span>', 'المصدر: AdMob API', 'المنصة: Android', `${adShare('Android')}% من الإعلانات · ${fmtN(adImpr('Android'))} ظهور`]) }),
-    card({ lab: 'إعلانات iOS', val: fmtMoney((adSplit&&adSplit.iOS)||0), unit: 'USD',
+    card({ lab: 'إعلانات iOS', color:'#FBBF24', val: fmtMoney((adSplit&&adSplit.iOS)||0), unit: 'USD',
            spark: adSpark('iOS'),
            info: L(['<span class="evh">إعلانات iOS</span>', 'المصدر: AdMob API', 'المنصة: iOS', `${adShare('iOS')}% من الإعلانات · ${fmtN(adImpr('iOS'))} ظهور`]) }),
-    card({ lab: 'مبيعات آبل', cls: 'nochart', val: fmtMoney(app), unit: 'USD',
+    card({ lab: 'مبيعات آبل', color:'#F472B6', cls: 'nochart', val: fmtMoney(app), unit: 'USD',
            info: L(['<span class="evh">مبيعات آبل</span>', 'المصدر: App Store Connect', `الفترة: آخر ${RANGE} يومًا`, `${app>0?'عملات مختلفة':'لا عمليات مدفوعة'}`, 'لا تشمل الإعلانات']) }),
-    card({ lab: 'مبيعات Google Play', cls: 'nochart', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
-    card({ lab: 'مشاكل مفتوحة', cls: 'focus', val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '',
+    card({ lab: 'مبيعات Google Play', color:'#A3E635', cls: 'nochart', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
+    card({ lab: 'مشاكل مفتوحة', color:'#FF5C39', cls: 'focus', val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '',
            delta: `<span class="sevmini"><span class="dot r"></span>${sevCount('high')+sevCount('blocker')} · <span class="dot l"></span>${sevCount('medium')} · <span class="dot c"></span>${sevCount('low')}</span>`,
            act: 'problems',
            info: L(['<span class="evh">مشاكل مفتوحة</span>', 'الحالة الآن', 'لا تتغيّر مع الفترة', 'اضغط للانتقال إلى قائمة المشاكل']) })
