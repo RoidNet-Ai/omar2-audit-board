@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=50">
+<link rel="icon" href="assets/icon-512.png?v=51">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=50") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=50") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=51") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=51") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -504,7 +504,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=50" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=51" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -513,14 +513,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v50 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v51 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=50" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=51" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -542,7 +542,7 @@ footer .spacer{flex:1}
     <button class="tab" data-tab="problems">المشاكل <span class="n" id="n-problems"></span></button>
     <button class="tab" data-tab="notes">ملاحظاتك <span class="n" id="n-notes"></span></button>
     <button class="tab" data-tab="solved">انحلت <span class="n" id="n-solved"></span></button>
-    <button class="tab" data-tab="quiet">طبقة هادئة <span class="n" id="n-quiet"></span></button>
+    <button class="tab" data-tab="quiet">غير عاجل <span class="n" id="n-quiet"></span></button>
     <div class="search"><input id="q" placeholder="ابحث عن تطبيق…"></div>
   </div>
   <div class="sorts" id="sorts">
@@ -636,7 +636,7 @@ function windowSum(daily, key, days, offset=0){
 function trendOf(daily, key){
   const last = windowSum(daily,key,RANGE,0), prev = windowSum(daily,key,RANGE,RANGE);
   let pct = null;
-  if(prev >= 0.5) pct = (last-prev)/prev*100;
+  if(prev >= 1) pct = (last-prev)/prev*100;
   else if(last > 0) pct = 999;
   return {last, prev, pct};
 }
@@ -818,14 +818,14 @@ function renderChrome(){
     </div>`;
 
   document.getElementById('kpis').innerHTML = [
-    card({ lab: 'تثبيتات Google Play', color:'#19D3FF', val: fmtN(inst), unit: 'تثبيت',
+    card({ lab: 'تثبيتات جوجل بلاي', color:'#19D3FF', val: fmtN(inst), unit: 'تثبيت',
            delta: deltaHtml(trendOf(flatten(instSeries,'installs'),'installs')),
            spark: sparkline(instSeries.map(r=>r.installs),{w:200,h:44,color:'#19D3FF',fluid:true}),
-           info: L(['<span class="evh">تثبيتات Google Play</span>', 'المصدر: تقارير التثبيت من Google Play', `الفترة: آخر ${RANGE} يومًا`, `آخر يوم وصلنا منه بيانات: ${lastPlay||'-'}`]) }),
-    card({ lab: 'تحميلات آبل', color:'#A78BFA', val: fmtN(appleUnits), unit: 'تحميل',
+           info: L(['<span class="evh">تثبيتات جوجل بلاي</span>', 'المصدر: تقارير التثبيت من Google Play', `الفترة: آخر ${RANGE} يومًا`, `آخر يوم وصلنا منه بيانات: ${lastPlay||'-'}`]) }),
+    card({ lab: 'تثبيتات آبل', color:'#A78BFA', val: fmtN(appleUnits), unit: 'تحميل',
            delta: deltaHtml(trendOf(sumSeries('apple','units'),'units')),
            spark: sparkline(sumSeries('apple','units').map(r=>r.units),{w:200,h:44,color:'#A78BFA',fluid:true}),
-           info: L(['<span class="evh">تحميلات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, 'عدد التحميلات، ومعاها التحميلات المجانية']) }),
+           info: L(['<span class="evh">تثبيتات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, 'عدد التثبيتات، ومعاها التثبيتات المجانية']) }),
     card({ lab: 'إعلانات AdMob', color:'#2DD4BF', val: fmtMoney(adm), unit: 'USD',
            delta: deltaHtml(trendOf(flatten(admSeries,'amount'),'amount')),
            spark: sparkline(admSeries.map(r=>r.amount),{w:200,h:44,color:'#2DD4BF',fluid:true}),
@@ -838,7 +838,7 @@ function renderChrome(){
            info: L(['<span class="evh">إعلانات iOS</span>', 'المصدر: حساب الإعلانات AdMob', 'الجهاز: آيفون', `${adShare('iOS')}% من الإعلانات · ${fmtN(adImpr('iOS'))} ظهور`]) }),
     card({ lab: 'مبيعات آبل', color:'#F472B6', cls: 'nochart', val: fmtMoney(app), unit: 'USD',
            info: L(['<span class="evh">مبيعات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, `${app>0?'بعملات مختلفة':'ما في عمليات مدفوعة'}`, 'لا تشمل الإعلانات']) }),
-    card({ lab: 'مبيعات Google Play', color:'#A3E635', cls: 'nochart', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
+    card({ lab: 'مبيعات جوجل بلاي', color:'#A3E635', cls: 'nochart', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
     card({ lab: 'مشاكل مفتوحة', color:'#FF5C39', cls: 'focus', val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '',
            delta: `<span class="sevmini"><span class="dot r"></span>${sevCount('high')+sevCount('blocker')} · <span class="dot l"></span>${sevCount('medium')} · <span class="dot c"></span>${sevCount('low')}</span>`,
            act: 'problems',
@@ -962,13 +962,13 @@ function renderApps(){
       </div>
       <div class="mrows">
         <div class="mrow play">
-          <div class="ml">تثبيتات Google Play</div>
+          <div class="ml">تثبيتات جوجل بلاي</div>
           ${hasInst?`<div class="mv">${fmtN(inst)} ${deltaHtml(tInst)}</div>
             <div class="ms">${sparkline(series(app.play?.installs?.daily,'installs',RANGE),{w:220,h:40,color:'#19D3FF',fluid:true})}</div>`
           :'<div class="miss">غير موجود</div>'}
         </div>
         <div class="mrow apple">
-          <div class="ml">تحميلات آبل</div>
+          <div class="ml">تثبيتات آبل</div>
           ${appleUnitsApp?`<div class="mv">${fmtN(appleUnitsApp)} ${deltaHtml(tU)}</div>
             <div class="ms">${sparkline(series(app.apple?.sales?.daily,'units',RANGE),{w:220,h:40,color:'#A78BFA',fluid:true})}</div>`
           :'<div class="miss">غير موجود</div>'}
@@ -1110,7 +1110,7 @@ function findingCard(f, quiet){
           : `<button class="btn danger" data-act="dismiss">ليس مشكلة</button>`}
         <button class="btn" data-act="send">إرسال ملاحظتي</button>
         ${deepLink(f)}
-        ${quiet?'<span class="chip">طبقة هادئة — لا تُرسل</span>':''}
+        ${quiet?'<span class="chip">غير عاجل — ما ينرسل</span>':''}
         <span class="hint">يفتح GitHub · يصل القرار إلى عمر وموسى</span>
       </div>
     </div>
@@ -1398,10 +1398,10 @@ function openApp(id){
     <div class="sect"><h4>الأرقام · ${RANGE} يومًا</h4>
       <div class="statrow">
         <div class="stat"><div class="l">تثبيتات بلاي</div><div class="v">${(app.play?.installs?.daily||[]).length?fmtN(inst)+' '+deltaHtml(tI):'<span class="na">غير موجود</span>'}</div></div>
-        <div class="stat"><div class="l">تحميلات آبل</div><div class="v">${appUnits?fmtN(appUnits)+' '+deltaHtml(tU):'<span class="na">غير موجود</span>'}</div></div>
+        <div class="stat"><div class="l">تثبيتات آبل</div><div class="v">${appUnits?fmtN(appUnits)+' '+deltaHtml(tU):'<span class="na">غير موجود</span>'}</div></div>
         <div class="stat"><div class="l">إيراد AdMob</div><div class="v">${app.admob?.available?fmtMoney(adm)+' '+deltaHtml(tA):'<span class="na">غير موجود</span>'}</div></div>
         <div class="stat"><div class="l">مبيعات آبل</div><div class="v">${app.apple?.available?fmtMoney(appRev):'<span class="na">غير موجود</span>'}</div></div>
-        <div class="stat"><div class="l">مبيعات Google Play</div><div class="v">${playSalesFor(app)}</div></div>
+        <div class="stat"><div class="l">مبيعات جوجل بلاي</div><div class="v">${playSalesFor(app)}</div></div>
       </div>
       <div style="margin-top:10px">${sparkline(series(app.play?.installs?.daily,'installs',RANGE),{w:640,h:70,color:'#0B1020'})}</div>
     </div>
