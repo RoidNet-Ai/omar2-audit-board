@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=47">
+<link rel="icon" href="assets/icon-512.png?v=48">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=47") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=47") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=48") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=48") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -255,10 +255,13 @@ header.bar .spacer{flex:1}
 .mrow .mv{font:800 17px/1.2 var(--f); color:#fff; margin-top:4px; white-space:nowrap}
 .mrow .mv .delta{font-size:10.5px; margin-inline-start:5px}
 .mrow .ms{margin-top:6px; opacity:1}
-.mrow .ms svg{display:block; width:100%; height:40px}
+.mrow .ms svg{display:block; width:100%; height:34px}
 .mrow .miss{font:800 11px/1.2 var(--f); color:#0B1020; background:#FFD84D; border-radius:7px; padding:5px 8px; display:inline-block; margin-top:8px}
-.tile .foot{display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:10px; flex-wrap:nowrap; overflow:hidden}
-.tile .rev{font:800 13px/1 var(--f); color:#fff; display:flex; align-items:baseline; gap:6px}
+.tile .foot{margin-top:auto; padding-top:9px; border-top:1px solid rgba(255,255,255,.09); display:flex; flex-direction:column; gap:7px}
+.tile .foot .rev{display:flex; align-items:baseline; gap:6px; white-space:nowrap; overflow:hidden}
+.tile .foot .rev .rd{font:700 9.5px/1 var(--f); color:rgba(239,236,230,.45)}
+.tile .foot .chips{display:flex; gap:6px; flex-wrap:nowrap; overflow:hidden}
+.tile .rev{font:800 13px/1 var(--f); color:#fff}
 .tile .rev .rl{font:700 10px/1 var(--f); color:rgba(239,236,230,.55)}
 .tile .rev b{font-size:15px}
 .tile .badge{
@@ -499,7 +502,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=47" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=48" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -508,14 +511,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v47 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v48 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=47" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=48" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -938,7 +941,7 @@ function renderApps(){
     if(tRev.pct!==null && tRev.pct>=50 && tRev.prev>=1) surge = '<div class="badge c">▲ صعود</div>';
     else if(tRev.pct!==null && tRev.pct<=-50 && tRev.prev>=1) surge = '<div class="badge r">▼ هبوط</div>';
     const playChip = app.play?.version
-      ? `<span class="chip ok">بلاي · إصدار ${esc(app.play.version)}</span>`
+      ? `<span class="chip ok">بلاي مباشر</span>`
       : `<span class="chip">بلاي غير منشور</span>`;
     const appleChip = app.apple?.available
       ? (app.apple.state==='READY_FOR_SALE'
@@ -970,8 +973,8 @@ function renderApps(){
         </div>
       </div>
       <div class="foot">
-        <div class="rev"><span class="rl">إعلانات</span><b>${fmtMoney(rev)}</b>${deltaHtml(tRev)}</div>
-        ${playChip}${appleChip}
+        <div class="rev"><span class="rl">إعلانات AdMob</span><b>${fmtMoney(rev)}</b>${deltaHtml(tRev)}<span class="rd">أندرويد + iOS</span></div>
+        <div class="chips">${playChip}${appleChip}</div>
       </div>
     </article>`;
   }).join('');
