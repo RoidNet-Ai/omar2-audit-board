@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=26">
+<link rel="icon" href="assets/icon-512.png?v=27">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=26") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=26") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=27") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=27") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -97,7 +97,9 @@ header.bar .spacer{flex:1}
   margin:26px -18px 0; padding:34px 18px 30px; background:var(--paper); color:var(--ink);
   border-bottom:1px solid var(--paper-line);
 }
-.hero .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(228px,1fr)); gap:14px}
+.hero .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+@media (max-width:1100px){ .hero .kpis{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:820px){ .hero .kpis{grid-template-columns:repeat(2,1fr)} }
 .hero .kpis .kpi{min-width:0}
 .hero .kpis .kpi .lab{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px}
 .hero .kpis .kpi .val{font-size:clamp(19px,1.55vw,26px); white-space:nowrap}
@@ -426,7 +428,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=26" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=27" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -435,14 +437,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v26 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v27 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=26" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=27" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -737,6 +739,8 @@ function renderChrome(){
            spark: sparkline(sumSeries('apple','proceeds').map(r=>r.proceeds),{w:150,h:44,color:'#0B1020',fluid:true}),
            info: `App Store Connect، بعد عمولة أبل · آخر ${RANGE} يومًا · ${fmtN(appleUnits)} نسخة · ${app>0?'عملات مختلفة':'لا عمليات مدفوعة'} · لا تشمل الإعلانات` }),
     card({ lab: 'مبيعات Google Play', val: playVal.txt, unit: playVal.unit, info: playVal.info, cls: 'nochart' }),
+    card({ lab: 'مبيعات المتجرين', val: fmtMoney(app + (playSales && playSales.usd ? playSales.usd.total : 0)), unit: 'USD',
+           info: `مجموع مبيعات آبل ${fmtMoney(app)} + مبيعات Google Play ${fmtMoney((playSales && playSales.usd && playSales.usd.total)||0)} · آخر ${RANGE} يومًا · لا يشمل الإعلانات` }),
     card({ lab: 'مشاكل مفتوحة', val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '', cls: 'act', act: 'problems',
            info: `الحالة الآن، لا تتغيّر مع الفترة · خطر ${sevCount('high')+sevCount('blocker')} · متوسط ${sevCount('medium')} · منخفض ${sevCount('low')}` })
   ].join('');
