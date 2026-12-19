@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=25">
+<link rel="icon" href="assets/icon-512.png?v=26">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=25") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=25") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=26") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=26") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -97,12 +97,17 @@ header.bar .spacer{flex:1}
   margin:26px -18px 0; padding:34px 18px 30px; background:var(--paper); color:var(--ink);
   border-bottom:1px solid var(--paper-line);
 }
-.hero .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(176px,1fr)); gap:12px}
+.hero .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(228px,1fr)); gap:14px}
+.hero .kpis .kpi{min-width:0}
+.hero .kpis .kpi .lab{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px}
+.hero .kpis .kpi .val{font-size:clamp(19px,1.55vw,26px); white-space:nowrap}
+.hero .kpis .kpi .val span{font-size:10.5px}
 .kpi .infobtn{position:absolute; inset-inline-start:14px; bottom:10px; width:20px; height:20px; border-radius:50%;
   border:1px solid rgba(11,16,32,.18); background:transparent; color:rgba(11,16,32,.55); font:700 11px/1 var(--f);
   cursor:pointer; padding:0}
 .kpi .ev{position:relative; z-index:2; font:600 10.5px/1.45 var(--f); color:rgba(11,16,32,.62);
   background:rgba(11,16,32,.05); border-radius:8px; padding:6px 8px; margin:8px 0 4px}
+.kpi.nochart{min-height:118px}
 .kpi .share{font:700 11px/1.4 var(--f); color:#0B6B4A}
 .kpi .share.ios{color:#B4471E}
 .kpi.act{cursor:pointer}
@@ -421,7 +426,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=25" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=26" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -430,14 +435,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v25 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v26 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=25" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=26" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -451,7 +456,6 @@ footer .spacer{flex:1}
   <section class="hero">
     <div class="kpis" id="kpis"></div>
     <div class="line" id="hero-line" hidden></div>
-    <div class="ads" id="adsplit"></div>
     <div class="pulse" id="pulse"></div>
   </section>
 
@@ -732,7 +736,7 @@ function renderChrome(){
     card({ lab: 'مبيعات آبل', val: fmtMoney(app), unit: 'USD',
            spark: sparkline(sumSeries('apple','proceeds').map(r=>r.proceeds),{w:150,h:44,color:'#0B1020',fluid:true}),
            info: `App Store Connect، بعد عمولة أبل · آخر ${RANGE} يومًا · ${fmtN(appleUnits)} نسخة · ${app>0?'عملات مختلفة':'لا عمليات مدفوعة'} · لا تشمل الإعلانات` }),
-    card({ lab: 'مبيعات Google Play', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
+    card({ lab: 'مبيعات Google Play', val: playVal.txt, unit: playVal.unit, info: playVal.info, cls: 'nochart' }),
     card({ lab: 'مشاكل مفتوحة', val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '', cls: 'act', act: 'problems',
            info: `الحالة الآن، لا تتغيّر مع الفترة · خطر ${sevCount('high')+sevCount('blocker')} · متوسط ${sevCount('medium')} · منخفض ${sevCount('low')}` })
   ].join('');
@@ -756,51 +760,6 @@ function renderChrome(){
   const playLive = DATA.apps.filter(a=>a.play?.version).length;
   const appleNotLive = DATA.apps.filter(a=>a.play?.version && a.apple?.available && a.apple.state!=='READY_FOR_SALE').length;
   const dismissed = Object.keys(STATE.dismissed).length + (DATA.dismissed||[]).length;
-  // AdMob platform split: answers "does ad money come from iOS too?"
-  (function(){
-    const host = document.getElementById('adsplit');
-    const ap = DATA.admob_platform;
-    if(!host) return;
-    if(!ap || !ap.daily){ host.innerHTML = ''; return; }
-    const end = new Date(DATA.period[1] + 'T00:00:00Z');
-    const days = [];
-    for(let i=RANGE-1;i>=0;i--){ const d = new Date(end); d.setUTCDate(d.getUTCDate()-i); days.push(d.toISOString().slice(0,10)); }
-    const by = {};
-    for(const [p, series] of Object.entries(ap.daily)){
-      let e=0, impr=0;
-      for(const day of days){ const c = series[day]; if(!c) continue; e += c[0]||0; impr += c[1]||0; }
-      by[p] = {earn:e, impr};
-    }
-    const and = by['Android'] || {earn:0, impr:0};
-    const ios = by['iOS'] || {earn:0, impr:0};
-    const tot = and.earn + ios.earn;
-    if(tot <= 0){ host.innerHTML = ''; return; }
-    const pct = v => Math.round(v / tot * 100);
-    const top = DATA.apps.map(a=>({n:a.name_ar||a.name, v:windowSum(a.admob?.daily,'amount',RANGE)}))
-      .filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5);
-    const matched = DATA.apps.reduce((s,a)=>s+windowSum(a.admob?.daily,'amount',RANGE),0);
-    host.innerHTML = `<div class="box">
-      <div class="ph">
-        <h2>الإعلانات: أندرويد مقابل iOS</h2>
-        <details class="evd"><summary>المصدر</summary>
-          <div class="fulltext">AdMob API · تقرير الشبكة · USD · آخر ${RANGE} يومًا · ${days[0]} ← ${days[days.length-1]}</div>
-        </details>
-      </div>
-      <div class="split">
-        <div class="side and"><div class="l">أندرويد</div>
-          <div class="v">${fmtMoney(and.earn)}<span>USD</span></div>
-          <div class="p">${pct(and.earn)}% من الإعلانات · ${fmtN(and.impr)} ظهور</div></div>
-        <div class="mid"><div class="bar"><i class="a" style="width:${pct(and.earn)}%"></i><i class="i" style="width:${pct(ios.earn)}%"></i></div></div>
-        <div class="side ios"><div class="l">iOS</div>
-          <div class="v">${fmtMoney(ios.earn)}<span>USD</span></div>
-          <div class="p">${pct(ios.earn)}% من الإعلانات · ${fmtN(ios.impr)} ظهور</div></div>
-      </div>
-      <div class="tops"><span class="t">أعلى التطبيقات:</span>
-        ${top.map(x=>`<span class="tp">${esc(x.n)}<b>${fmtMoney(x.v)}</b></span>`).join('')}
-      </div>
-    </div>`;
-  })();
-
   const __heroLineUnused = `
     <span>${DATA.apps.length} تطبيقًا منشورًا</span><span class="sep"></span>
     <span>${playLive} على جوجل بلاي</span><span class="sep"></span>
