@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=68">
+<link rel="icon" href="assets/icon-512.png?v=69">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=68") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=68") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=69") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=69") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -562,13 +562,22 @@ footer .spacer{flex:1}
   .revkv{font-size:20px}
 }
 @media (max-width:1100px) and (min-width:561px){ .hero .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important} }
+.compcard{margin:14px 0 0; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:12px 14px}
+.chead{font:800 13px/1.4 var(--f); color:#fff; margin-bottom:8px; display:flex; gap:8px; align-items:baseline}
+.cwhen{font:600 11px/1.4 var(--f); color:rgba(239,236,230,.45)}
+.crow{display:flex; gap:10px; align-items:baseline; padding:5px 0; border-top:1px solid rgba(255,255,255,.06); font:600 12.5px/1.6 var(--f)}
+.clab{color:rgba(239,236,230,.75); min-width:150px}
+.cval{color:#fff; font-weight:800}
+.cval.ok{color:#A3E635} .cval.warn{color:#FBBF24} .cval.bad{color:#FF7C5C}
+.cstate{margin-inline-start:auto; color:rgba(239,236,230,.5); font-weight:600; font-size:11.5px}
+@media (max-width:560px){ .clab{min-width:0; flex:1} .crow{flex-wrap:wrap} }
 </style>
 </head>
 <body>
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=68" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=69" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -577,14 +586,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v68 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v69 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=68" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=69" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -600,6 +609,7 @@ footer .spacer{flex:1}
     <div class="kpis" id="kpis"></div>
     <div class="line" id="hero-line" hidden></div>
     <div class="pulse" id="pulse"></div>
+    <div class="compcard" id="compcard"></div>
   </section>
 
   <div class="tabs">
@@ -1086,7 +1096,7 @@ const KIND_AR = {products_mismatch:'المنتجات غير متطابقة بي�
   installs_drop:'هبوط حاد في التثبيتات', installs_dip:'تراجع في التثبيتات', installs_unavailable:'أرقام التثبيت غير متاحة',
   revenue_drop:'هبوط في إيراد الإعلانات', revenue_dip:'تراجع في إيراد الإعلانات', admob_missing:'لا سجل إعلانات للتطبيق',
   admob_no_units:'سجل إعلانات بلا وحدات', admob_unavailable:'بيانات الإعلانات غير متاحة',
-  apple_keywords_en_US:'كلمات أبل المفتاحية فارغة', crash_rate:'نسبة الكراش فوق الحد', anr_rate:'نسبة التعليق (ANR) فوق الحد'};
+  store_page_missing:'صفحة المتجر مو موجودة', apple_keywords_en_US:'كلمات أبل المفتاحية فارغة', crash_rate:'نسبة الكراش فوق الحد', anr_rate:'نسبة التعليق (ANR) فوق الحد'};
 const FIX_AR = {products_mismatch:'إنشاء المنتجات الناقصة على المتجر الناقص، ومطابقتها مع المتجر الآخر، وربطها بلوحة ريفنيو كات.',
   play_shots:'رفع عدد اللقطات للحد المطلوب (8 لكل لغة) في اللغات الناقصة.',
   apple_shots:'رفع عدد اللقطات للحد المطلوب (10 لكل لغة) في اللغات الناقصة.',
@@ -1095,6 +1105,7 @@ const FIX_AR = {products_mismatch:'إنشاء المنتجات الناقصة ع
   apple_pending_release:'إصدار النسخة المقبولة من حساب أبل للمطورين.',
   installs_drop:'مراجعة ما تغيّر خلال الأسبوع: تحديث نزل، تعديل على المتجر، أو إعلان توقف.',
   installs_dip:'مراجعة ما تغيّر خلال الأسبوع: تحديث نزل، تعديل على المتجر، أو إعلان توقف.',
+  store_page_missing:'التأكد من حالة النشر: إما التطبيق انشال، أو ما اننشر أصلاً. الإصلاح بحساب جوجل بلاي.',
   crash_rate:'فحص سبب الكراش على الإصدار المذكور وإصدار تحديث يصلحه.',
   anr_rate:'فحص سبب التعليق على الإصدار المذكور: عمل على الخيط الرئيسي، أو استدعاء طويل، أو خدمة عالقة.'};
 function problemDetail(f){
@@ -1616,6 +1627,19 @@ function reviewStars(avg){
   const full = Math.round(avg * 10) / 10;
   return full.toFixed(1) + ' ★';
 }
+function renderCompliance(){
+  const el = document.getElementById('compcard'); if(!el) return;
+  const C = DATA && DATA.compliance;
+  if(!C){ el.innerHTML=''; return; }
+  const line = (lab, val, state, cls) => `<div class="crow"><span class="clab">${lab}</span>
+      <span class="cval ${cls||''}">${val}</span><span class="cstate">${state}</span></div>`;
+  el.innerHTML = `<div class="chead">الامتثال <span class="cwhen">فُحص ${C.checked_at}</span></div>
+    ${line('سياسة الخصوصية', C.policy_ok + ' من ' + C.apps_checked + ' تطبيق', C.policy_ok === C.apps_checked ? 'سليمة' : 'فيها نقص', C.policy_ok === C.apps_checked ? 'ok' : 'warn')}
+    ${line('صفحة المتجر', (C.policy_missing||[]).length ? (C.policy_missing.length + ' تطبيق بصفحة 404') : 'كلها موجودة', (C.policy_missing||[]).length ? 'بدها تدخل' : 'سليمة', (C.policy_missing||[]).length ? 'bad' : 'ok')}
+    ${line('إقرارات جمع البيانات', 'قيد التحقق', 'ما تأكدت بعد', '')}
+    ${line('رسائل الموافقة (UMP)', 'قيد التحقق', 'ما تأكدت بعد', '')}
+    ${line('تصنيف المحتوى ومستوى API', 'قيد التحقق', 'ما تأكدت بعد', '')}`;
+}
 function renderReviews(){
   const el = document.getElementById('view-reviews');
   if(!el) return;
@@ -1664,7 +1688,7 @@ function renderReviews(){
 }
 function renderAll(){
   try{ trackSolved(); }catch(e){}
-  renderChrome(); renderApps(); renderProblems(); renderReviews();
+  renderChrome(); renderApps(); renderProblems(); renderReviews(); renderCompliance();
   document.getElementById('view-apps').hidden = TAB!=='apps';
   document.getElementById('view-problems').hidden = TAB!=='problems';
   document.getElementById('view-quiet').hidden = TAB!=='quiet';
