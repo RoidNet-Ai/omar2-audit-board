@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=32">
+<link rel="icon" href="assets/icon-512.png?v=33">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=32") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=32") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=33") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=33") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -206,9 +206,9 @@ header.bar .spacer{flex:1}
 .search input:focus{outline:none}
 
 /* ---------- app grid ---------- */
-.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:16px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:20px}
 .tile{
-  position:relative; padding:18px 18px 14px; border-radius:var(--r); cursor:pointer;
+  position:relative; padding:20px 20px 16px; border-radius:var(--r); cursor:pointer;
   background:linear-gradient(0deg, var(--ink-2), var(--ink-2));
   border:1px solid var(--ink-line); box-shadow:var(--shadow);
   transition:transform .16s ease, border-color .16s ease;
@@ -435,7 +435,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=32" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=33" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -444,14 +444,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v32 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v33 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=32" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=33" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -869,17 +869,17 @@ function renderApps(){
           <div class="ar">${esc(app.name_ar || app.id)}</div>
           <div class="pkg">${esc(app.package)}</div>
         </div>
-        ${cnt?`<div class="badge r">${cnt===1?'مشكلة واحدة':arCount(cnt,'مشكلة','مشكلتان','مشاكل','مشكلة')}</div>`:''}
+        ${cnt?`<div class="badge r" title="مشاكل مفتوحة">${cnt}</div>`:''}
         ${surge}
       </div>
       <div class="charts">
         <div class="ch">
           <div class="cap"><span>${hasInst?'التثبيتات':'تنزيلات أبل'}</span><b>${hasInst?fmtN(inst):(app.numbers?.apple_units_30d||0)}</b></div>
-          ${sparkline(hasInst?series(app.play?.installs?.daily,'installs',RANGE):series(app.apple?.sales?.daily,'units',RANGE),{w:150,h:38,color: (hasInst?tInst:tRev).pct!==null&&(hasInst?tInst:tRev).pct<0?'#FF5C39':'#19D3FF'})}
+          ${sparkline(hasInst?series(app.play?.installs?.daily,'installs',RANGE):series(app.apple?.sales?.daily,'units',RANGE),{w:150,h:38,color:'#19D3FF'})}
         </div>
         <div class="ch">
           <div class="cap"><span>الإعلانات</span><b>${fmtMoney(rev)}</b></div>
-          ${bars(series(app.admob?.daily,'amount',RANGE),{w:96,h:38,color: tRev.pct!==null&&tRev.pct<0?'#FF5C39':'#19D3FF'})}
+          ${bars(series(app.admob?.daily,'amount',RANGE),{w:96,h:38,color:'rgba(25,211,255,.55)'})}
         </div>
       </div>
       <div class="foot">
