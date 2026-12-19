@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة عمر ٢ — مراقبة التطبيقات</title>
+<link rel="icon" href="assets/icon-512.png">
+<style>
+@font-face{
+  font-family:"Alexandria";
+  src:url("assets/Alexandria-Variable.ttf") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf") format("truetype");
+  font-weight:100 900; font-style:normal; font-display:swap;
+}
+:root{
+  --ink:#0B1020; --ink-2:#121A2E; --ink-3:#1A2340; --ink-line:rgba(239,236,230,.10);
+  --paper:#EFECE6; --paper-2:#E6E2D9; --paper-line:rgba(11,16,32,.14);
+  --cyan:#19D3FF; --coral:#FF5C39; --lemon:#FFD84D; --violet:#6C3BFF;
+  --up:var(--cyan); --down:var(--coral); --flat:rgba(239,236,230,.55);
+  --shadow:0 18px 40px -18px rgba(0,0,0,.75), 0 2px 0 0 rgba(255,255,255,.03) inset;
+  --r:18px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+body{
+  background:var(--ink); color:var(--paper);
+  font-family:"Alexandria",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-weight:400; line-height:1.55; -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:radial-gradient(rgba(239,236,230,.10) 1px, transparent 1px);
+  background-size:26px 26px; opacity:.35;
+}
+a{color:inherit}
+button{font-family:inherit}
+.wrap{position:relative; z-index:1; max-width:1420px; margin:0 auto; padding:0 28px 80px}
+
+/* ---------- lock ---------- */
+#lock{
+  position:fixed; inset:0; z-index:60; background:var(--paper); color:var(--ink);
+  display:flex; align-items:center; justify-content:center; padding:24px;
+}
+#lock .box{width:min(440px,100%); text-align:center}
+#lock img{width:190px; margin:0 auto 26px; display:block}
+#lock h1{font-size:30px; font-weight:800; letter-spacing:-.01em; margin:0 0 6px}
+#lock p{margin:0 0 26px; font-size:14px; color:rgba(11,16,32,.62); font-weight:400}
+#lock .field{display:flex; gap:10px}
+#lock input{
+  flex:1; padding:15px 16px; border-radius:14px; border:1.5px solid rgba(11,16,32,.22);
+  background:#fff; font-family:inherit; font-size:17px; font-weight:600; color:var(--ink);
+  letter-spacing:.28em; text-align:center; direction:ltr;
+}
+#lock input:focus{outline:none; border-color:var(--ink)}
+#lock button{
+  padding:15px 24px; border-radius:14px; border:0; background:var(--ink); color:var(--paper);
+  font-weight:700; font-size:15px; cursor:pointer;
+}
+#lock .err{color:var(--coral); font-size:13px; font-weight:600; margin-top:12px; min-height:18px}
+#lock .note{margin-top:26px; font-size:12px; color:rgba(11,16,32,.45); line-height:1.7}
+
+/* ---------- header ---------- */
+header.bar{
+  position:sticky; top:0; z-index:30; margin:0 -28px 0; padding:14px 28px;
+  background:rgba(239,236,230,.97); color:var(--ink);
+  border-bottom:1px solid var(--paper-line);
+  display:flex; align-items:center; gap:22px; flex-wrap:wrap;
+}
+header.bar .brand{display:flex; align-items:center; gap:14px}
+header.bar img{height:30px; width:auto}
+header.bar .t{font-weight:800; font-size:19px; letter-spacing:-.01em}
+header.bar .t small{display:block; font-weight:500; font-size:11.5px; color:rgba(11,16,32,.55); letter-spacing:0}
+header.bar .spacer{flex:1}
+.pill{
+  display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px;
+  background:rgba(11,16,32,.06); font-size:12px; font-weight:600; color:rgba(11,16,32,.72);
+  white-space:nowrap;
+}
+.pill b{font-weight:800; color:var(--ink)}
+.dot{width:8px; height:8px; border-radius:50%; display:inline-block}
+.dot.c{background:var(--cyan)} .dot.r{background:var(--coral)} .dot.l{background:var(--lemon)}
+.dot.k{background:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{
+  margin:26px -28px 0; padding:34px 28px 30px; background:var(--paper); color:var(--ink);
+  border-bottom:1px solid var(--paper-line);
+}
+.hero .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+.kpi .spark{position:absolute; inset-inline-end:0; bottom:0; opacity:.9}
+.kpi{
+  position:relative; overflow:hidden; padding:20px 20px 16px; border-radius:var(--r);
+  background:#fff; border:1px solid rgba(11,16,32,.10);
+  box-shadow:0 12px 26px -20px rgba(11,16,32,.55);
+}
+.kpi .lab{font-size:12px; font-weight:600; color:rgba(11,16,32,.55); margin-bottom:8px}
+.kpi .val{font-size:34px; font-weight:800; letter-spacing:-.02em; line-height:1.1}
+.kpi .val span{font-size:15px; font-weight:600; color:rgba(11,16,32,.5); margin-inline-start:6px}
+.kpi .sub{font-size:12px; font-weight:600; margin-top:8px; color:rgba(11,16,32,.55)}
+.kpi:first-child{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.kpi:first-child .lab,.kpi:first-child .sub{color:rgba(239,236,230,.6)}
+.kpi:first-child .val span{color:rgba(239,236,230,.55)}
+.kpi:last-child{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.kpi:last-child .lab,.kpi:last-child .sub{color:rgba(239,236,230,.6)}
+.tile.big{grid-column:span 2}
+.tile.big .ar{font-size:21px; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.tile.big .charts{grid-template-columns:1.4fr 1fr; gap:18px}
+@media (max-width:760px){ .tile.big{grid-column:span 1} }
+.hero .line{
+  margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+  font-size:12.5px; font-weight:600; color:rgba(11,16,32,.66);
+}
+.hero .line .sep{width:4px;height:4px;border-radius:50%;background:rgba(11,16,32,.25)}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex; gap:6px; margin:26px 0 10px; align-items:center; flex-wrap:wrap}
+.sorts{display:flex; gap:6px; align-items:center; margin:0 0 18px; flex-wrap:wrap}
+.sorts .sl{font-size:11px; font-weight:700; color:rgba(239,236,230,.38); letter-spacing:.06em; margin-inline-end:4px}
+.sbtn{
+  padding:6px 13px; border-radius:999px; border:1px solid var(--ink-line); background:transparent;
+  color:rgba(239,236,230,.62); font-size:12px; font-weight:700; cursor:pointer;
+}
+.sbtn.on{background:rgba(239,236,230,.1); color:var(--paper); border-color:rgba(239,236,230,.28)}
+.pulse{display:flex; align-items:flex-end; gap:1px; height:40px; margin-top:20px}
+.pulse svg{width:100%; height:100%; display:block; stroke-width:2}
+.tab{
+  padding:10px 18px; border-radius:999px; border:1px solid var(--ink-line); background:transparent;
+  color:rgba(239,236,230,.72); font-size:13.5px; font-weight:700; cursor:pointer;
+}
+.tab.on{background:var(--paper); color:var(--ink); border-color:var(--paper)}
+.tab .n{opacity:.55; margin-inline-start:6px; font-weight:600}
+.search{
+  margin-inline-start:auto; display:flex; align-items:center; gap:8px;
+  background:rgba(239,236,230,.06); border:1px solid var(--ink-line); border-radius:999px; padding:9px 16px;
+}
+.search input{background:transparent; border:0; color:var(--paper); font-family:inherit; font-size:13px; width:180px}
+.search input:focus{outline:none}
+
+/* ---------- app grid ---------- */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:16px}
+.tile{
+  position:relative; padding:18px 18px 14px; border-radius:var(--r); cursor:pointer;
+  background:linear-gradient(0deg, var(--ink-2), var(--ink-2));
+  border:1px solid var(--ink-line); box-shadow:var(--shadow);
+  transition:transform .16s ease, border-color .16s ease;
+}
+.tile:hover{transform:translateY(-2px); border-color:rgba(25,211,255,.45)}
+.tile::before{
+  content:""; position:absolute; inset-block:14px; inset-inline-start:0; width:4px; border-radius:4px;
+  background:var(--edge, transparent);
+}
+.tile .top{display:flex; align-items:flex-start; gap:10px; margin-bottom:14px}
+.tile .names{min-width:0; flex:1}
+.tile .en{font-size:11.5px; font-weight:600; color:rgba(239,236,230,.5); letter-spacing:.02em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; direction:ltr; text-align:right}
+.tile .ar{font-size:16px; font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tile .badge{
+  flex:none; font-size:11px; font-weight:800; padding:5px 9px; border-radius:8px;
+  background:rgba(239,236,230,.08); color:rgba(239,236,230,.85);
+}
+.tile .badge.r{background:rgba(255,92,57,.16); color:#FF8A6E}
+.tile .badge.c{background:rgba(25,211,255,.14); color:var(--cyan)}
+.tile .charts{display:grid; grid-template-columns:1.35fr 1fr; gap:12px; align-items:end}
+.tile .ch .cap{font-size:10.5px; font-weight:600; color:rgba(239,236,230,.45); margin-bottom:4px; display:flex; justify-content:space-between}
+.tile .ch .cap b{font-weight:800; color:rgba(239,236,230,.9); font-size:12px}
+.tile .foot{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; align-items:center}
+.chip{
+  font-size:10.5px; font-weight:700; padding:4px 9px; border-radius:7px;
+  background:rgba(239,236,230,.07); color:rgba(239,236,230,.72); white-space:nowrap;
+}
+.chip.ok{background:rgba(25,211,255,.13); color:var(--cyan)}
+.chip.warn{background:rgba(255,216,77,.14); color:var(--lemon)}
+.chip.bad{background:rgba(255,92,57,.16); color:#FF8A6E}
+.delta{font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:3px}
+.delta.up{color:var(--up)} .delta.down{color:var(--down)} .delta.flat{color:var(--flat)}
+
+/* ---------- problems ---------- */
+.plist{display:grid; gap:14px; max-width:1020px}
+.ownrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+.ownrow .chip{font-size:12px; padding:6px 12px}
+.pcard{
+  display:grid; grid-template-columns:6px 1fr; gap:0; border-radius:var(--r); overflow:hidden;
+  background:var(--paper); color:var(--ink); border:1px solid var(--paper-line);
+  box-shadow:0 16px 34px -24px rgba(0,0,0,.7);
+}
+.pcard .edge{background:var(--sev)}
+.pcard .body{padding:18px 20px}
+.pcard .hd{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px}
+.pcard .app{font-size:11.5px; font-weight:700; color:rgba(11,16,32,.5); letter-spacing:.02em}
+.pcard h3{margin:0; font-size:17px; font-weight:800; letter-spacing:-.01em}
+.pcard .detail{margin:8px 0 0; font-size:13.5px; color:rgba(11,16,32,.72); line-height:1.65}
+.pcard .rule{margin-top:10px; font-size:11.5px; color:rgba(11,16,32,.45); font-weight:600}
+.pcard .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px}
+.pcard textarea{
+  width:100%; margin-top:12px; padding:11px 13px; border-radius:11px; min-height:44px; resize:vertical;
+  border:1.5px solid rgba(11,16,32,.14); background:#fff; font-family:inherit; font-size:13px; color:var(--ink);
+}
+.pcard textarea:focus{outline:none; border-color:var(--ink)}
+.pcard textarea::placeholder{color:rgba(11,16,32,.35)}
+.btn{
+  padding:8px 14px; border-radius:10px; border:1.5px solid rgba(11,16,32,.18); background:transparent;
+  font-size:12px; font-weight:700; color:var(--ink); cursor:pointer;
+}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.btn.danger{color:#C2391C; border-color:rgba(194,57,28,.35)}
+.pcard.dismissed{opacity:.5}
+.pcard.dismissed .detail{text-decoration:none}
+.pcard .note{background:rgba(11,16,32,.06); border-radius:10px; padding:9px 12px; font-size:12.5px; margin-top:10px; color:rgba(11,16,32,.75)}
+.empty{padding:60px 20px; text-align:center; color:rgba(239,236,230,.5); font-size:14px; font-weight:600}
+
+/* ---------- drawer ---------- */
+#drawer{
+  position:fixed; inset:0; z-index:50; display:none; background:rgba(11,16,32,.72);
+  backdrop-filter:blur(3px);
+}
+#drawer.on{display:block}
+#drawer .panel{
+  position:absolute; inset-block:0; inset-inline-start:0; width:min(720px,100%);
+  background:var(--paper); color:var(--ink); overflow-y:auto; padding:26px 26px 60px;
+  box-shadow:24px 0 60px -20px rgba(0,0,0,.6);
+}
+#drawer .x{
+  position:sticky; top:0; float:left; margin:-6px -6px 0 0; z-index:2;
+  width:38px;height:38px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);
+  font-size:18px; cursor:pointer;
+}
+#drawer h2{margin:0 0 2px; font-size:26px; font-weight:800; letter-spacing:-.02em}
+#drawer .sub{font-size:12.5px; color:rgba(11,16,32,.55); font-weight:600; direction:ltr; text-align:right}
+#drawer .sect{margin-top:26px}
+#drawer .sect > h4{
+  margin:0 0 12px; font-size:11.5px; font-weight:800; letter-spacing:.14em;
+  color:rgba(11,16,32,.42); text-transform:uppercase;
+}
+.statrow{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.stat{background:#fff; border:1px solid rgba(11,16,32,.10); border-radius:14px; padding:13px 14px}
+.stat .l{font-size:10.5px; font-weight:600; color:rgba(11,16,32,.5)}
+.stat .v{font-size:20px; font-weight:800; margin-top:3px; letter-spacing:-.01em}
+.stat .v small{font-size:11px; font-weight:600; color:rgba(11,16,32,.45)}
+.shots{display:flex; gap:8px; overflow-x:auto; padding-bottom:8px}
+.shots img{height:190px; border-radius:9px; border:1px solid rgba(11,16,32,.12); background:#ddd}
+.shots .ph{
+  height:190px; min-width:104px; border-radius:9px; border:1.5px dashed rgba(11,16,32,.2);
+  display:flex; align-items:center; justify-content:center; font-size:11px; color:rgba(11,16,32,.4); font-weight:700;
+}
+table.t{width:100%; border-collapse:collapse; font-size:12.5px}
+table.t td{padding:7px 0; border-bottom:1px solid rgba(11,16,32,.08)}
+table.t td:last-child{text-align:left; font-weight:700; direction:ltr}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; direction:ltr; display:inline-block}
+
+/* ---------- footer ---------- */
+footer{margin-top:44px; padding-top:18px; border-top:1px solid var(--ink-line);
+  display:flex; gap:14px; flex-wrap:wrap; align-items:center; font-size:11.5px; color:rgba(239,236,230,.45)}
+footer .spacer{flex:1}
+.btn.ghost{color:rgba(239,236,230,.75); border-color:var(--ink-line)}
+.btn.ghost:hover{border-color:var(--paper); color:var(--paper)}
+
+@media (max-width:1080px){
+  .hero .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:680px){
+  .wrap{padding:0 16px 60px}
+  header.bar, .hero{margin-inline:-16px; padding-inline:16px}
+  .hero .kpis{grid-template-columns:1fr 1fr; gap:10px}
+  .kpi .val{font-size:26px}
+  .grid{grid-template-columns:1fr}
+  .statrow{grid-template-columns:1fr 1fr}
+  .search{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="box">
+    <img src="assets/logo-navy.svg" alt="RoidNet">
+    <h1>لوحة عمر ٢</h1>
+    <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
+    <div class="field">
+      <input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      <button id="go">افتح</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="note">البيانات مشفّرة على الخادم. كلمة السر هي نفسها كلمة سر لوحة عمر ٢، ولا تُخزَّن في الصفحة.</div>
+  </div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header class="bar">
+    <div class="brand">
+      <img src="assets/logo-navy.svg" alt="RoidNet">
+      <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
+    </div>
+    <div class="spacer"></div>
+    <span class="pill">آخر قراءة <b id="hdr-date">—</b></span>
+    <span class="pill">الفترة <b id="hdr-period">—</b></span>
+    <span class="pill" id="hdr-live"></span>
+  </header>
+
+  <section class="hero">
+    <div class="kpis" id="kpis"></div>
+    <div class="line" id="hero-line"></div>
+    <div class="pulse" id="pulse"></div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="apps">التطبيقات <span class="n" id="n-apps"></span></button>
+    <button class="tab" data-tab="problems">المشاكل <span class="n" id="n-problems"></span></button>
+    <button class="tab" data-tab="quiet">طبقة هادئة <span class="n" id="n-quiet"></span></button>
+    <div class="search"><input id="q" placeholder="ابحث عن تطبيق…"></div>
+  </div>
+  <div class="sorts" id="sorts">
+    <span class="sl">ترتيب</span>
+    <button class="sbtn on" data-sort="probs">المشاكل</button>
+    <button class="sbtn" data-sort="rev">الإيراد</button>
+    <button class="sbtn" data-sort="inst">التثبيتات</button>
+    <button class="sbtn" data-sort="name">الاسم</button>
+  </div>
+
+  <div id="view-apps" class="grid"></div>
+  <div id="view-problems" class="plist" hidden></div>
+  <div id="view-quiet" class="plist" hidden></div>
+
+  <footer>
+    <span>كل رقم في هذه اللوحة من مصدره: Google Play · App Store Connect · AdMob · RevenueCat، والفترة مكتوبة معه.</span>
+    <span class="spacer"></span>
+    <button class="btn ghost" id="export">نسخ ملاحظاتي</button>
+    <button class="btn ghost" id="lockbtn">إغلاق</button>
+  </footer>
+</div>
+
+<div id="drawer"><div class="panel"><button class="x" id="dclose">×</button><div id="dbody"></div></div></div>
+
+<script>
+const LS_STATE = 'omar2.board.state.v1';
+const LS_PASS  = 'omar2.board.pass.v1';
+let DATA = null, STATE = loadState(), TAB = 'apps';
+
+function loadState(){ try{ return JSON.parse(localStorage.getItem(LS_STATE)) || {dismissed:{},comments:{},delivery:{}} }catch(e){ return {dismissed:{},comments:{},delivery:{}} } }
+function saveState(){ localStorage.setItem(LS_STATE, JSON.stringify(STATE)) }
+
+/* ---------- crypto ---------- */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function derive(pass, salt){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+}
+async function decryptBoard(pass){
+  const res = await fetch('data/board.enc.json', {cache:'no-store'});
+  if(!res.ok) throw new Error('no data');
+  const pack = await res.json();
+  const key = await derive(pass, b64(pack.salt));
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(pack.nonce)}, key, b64(pack.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ---------- formatting ---------- */
+const nf = new Intl.NumberFormat('en-US');
+const fmtN = n => nf.format(Math.round(n||0));
+const fmtMoney = n => '$' + (Math.abs(n)>=1000 ? nf.format(Math.round(n)) : (n||0).toFixed(2));
+function fmtDate(iso){ if(!iso) return '—'; const d=new Date(iso); return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+
+function windowSum(daily, key, days, offset=0){
+  if(!daily||!daily.length) return 0;
+  const end = new Date(DATA.period[1]+'T00:00:00Z'); end.setUTCDate(end.getUTCDate()-offset);
+  const start = new Date(end); start.setUTCDate(start.getUTCDate()-(days-1));
+  const s = start.toISOString().slice(0,10), e = end.toISOString().slice(0,10);
+  return daily.reduce((a,r)=> (r.date>=s && r.date<=e) ? a + (Number(r[key])||0) : a, 0);
+}
+function trendOf(daily, key){
+  const last = windowSum(daily,key,7,0), prev = windowSum(daily,key,7,7);
+  let pct = null;
+  if(prev >= 1) pct = (last-prev)/prev*100;
+  else if(last > 0) pct = 999;
+  return {last, prev, pct};
+}
+function deltaHtml(t, invert){
+  if(t.pct===null) return '<span class="delta flat">—</span>';
+  if(t.pct===999) return '<span class="delta up">جديد</span>';
+  if(t.pct>400) return '<span class="delta up">▲ 400%+</span>';
+  const up = t.pct >= 0;
+  const cls = up ? 'up' : 'down';
+  const arrow = up ? '▲' : '▼';
+  return `<span class="delta ${cls}">${arrow} ${Math.abs(t.pct).toFixed(0)}%</span>`;
+}
+
+/* ---------- charts ---------- */
+function sparkline(values, {w=120,h=34,color='#19D3FF',fill=true,min=null}={}){
+  const v = values.length ? values : [0];
+  const lo = min!==null ? min : Math.min(...v, 0);
+  const hi = Math.max(...v, lo+1e-9);
+  const x = i => (v.length===1 ? w/2 : i*(w/(v.length-1)));
+  const y = n => h - ((n-lo)/(hi-lo))*(h-4) - 2;
+  let d = v.map((n,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(' ');
+  const area = `${d} L${w},${h} L0,${h} Z`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+    ${fill?`<path d="${area}" fill="${color}" opacity=".12"/>`:''}
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${x(v.length-1).toFixed(1)}" cy="${y(v[v.length-1]).toFixed(1)}" r="2.6" fill="${color}"/>
+  </svg>`;
+}
+function bars(values,{w=92,h=34,color='#19D3FF'}={}){
+  const v = values.length?values:[0];
+  const hi = Math.max(...v,1e-9);
+  const bw = w/v.length;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">` +
+    v.map((n,i)=>{
+      const bh = Math.max(1.5,(n/hi)*(h-3));
+      return `<rect x="${(i*bw+0.8).toFixed(1)}" y="${(h-bh).toFixed(1)}" width="${Math.max(1,bw-1.6).toFixed(1)}" height="${bh.toFixed(1)}" rx="1.4" fill="${color}" opacity="${n>0?.92:.22}"/>`;
+    }).join('') + '</svg>';
+}
+function series(daily,key,days=30){
+  const out=[]; const end=new Date(DATA.period[1]+'T00:00:00Z');
+  for(let i=days-1;i>=0;i--){ const d=new Date(end); d.setUTCDate(d.getUTCDate()-i);
+    const iso=d.toISOString().slice(0,10);
+    const row=(daily||[]).find(r=>r.date===iso);
+    out.push(row?Number(row[key])||0:0);
+  }
+  return out;
+}
+
+/* ---------- severity ---------- */
+const SEV = {
+  blocker:{ar:'مانع',c:'#FF5C39',w:4},
+  high:{ar:'خطر',c:'#FF5C39',w:3},
+  medium:{ar:'متوسط',c:'#FFD84D',w:2},
+  low:{ar:'منخفض',c:'#19D3FF',w:1},
+  info:{ar:'معلومة',c:'rgba(11,16,32,.4)',w:0},
+};
+const OWNER = { 'Muhammad':'محمد', 'Omar 1':'عمر ١', 'Musa/Muse':'موسى', 'waiting on store':'بانتظار المتجر' };
+const ownerAr = o => OWNER[o] || o;
+
+/* ---------- model ---------- */
+function allFindings(){
+  const out=[];
+  for(const app of DATA.apps) for(const f of (app.findings||[])) out.push({...f, app});
+  return out;
+}
+function isDismissed(f){ return !!STATE.dismissed[f.id] }
+function openProblems(){ return allFindings().filter(f=>f.layer!=='quiet' && !isDismissed(f)) }
+function quietProblems(){ return allFindings().filter(f=>f.layer==='quiet' && !isDismissed(f)) }
+function worstSeverity(app){
+  const live=(app.findings||[]).filter(f=>f.layer!=='quiet' && !isDismissed(f));
+  const order={blocker:4,high:3,medium:2,low:1,info:0};
+  return live.sort((a,b)=>(order[b.severity]||0)-(order[a.severity]||0))[0] || null;
+}
+
+/* ---------- render: header + hero ---------- */
+function renderChrome(){
+  const g = new Date(DATA.generated_at);
+  document.getElementById('hdr-date').textContent =
+    `${g.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][g.getMonth()]} · ${String(g.getHours()).padStart(2,'0')}:${String(g.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('hdr-period').textContent =
+    ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+DATA.period[0].slice(5,7)-1] + ' ' + DATA.period[0].slice(8) +
+    ' → ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+DATA.period[1].slice(5,7)-1] + ' ' + DATA.period[1].slice(8);
+  const live = DATA.apps.filter(a=>a.play?.available).length;
+  const appleLive = DATA.apps.filter(a=>a.apple?.state==='READY_FOR_SALE').length;
+  document.getElementById('hdr-live').innerHTML =
+    `<span class="dot c"></span> بلاي <b>${live}</b> · أبل <b>${appleLive}</b>`;
+
+  const inst = DATA.apps.reduce((a,x)=>a+windowSum(x.play?.installs?.daily,'installs',30),0);
+  const adm  = DATA.apps.reduce((a,x)=>a+windowSum(x.admob?.daily,'amount',30),0);
+  const app  = DATA.apps.reduce((a,x)=>a+windowSum(x.apple?.sales?.daily,'proceeds',30),0);
+  const probs = openProblems();
+  const sevCount = s => probs.filter(f=>f.severity===s).length;
+
+  const instSeries = sumSeries('play','installs');
+  const admSeries = sumSeries('admob','amount');
+
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi">
+      <div class="lab">التثبيتات · ٣٠ يوم</div>
+      <div class="val">${fmtN(inst)}<span>تثبيت</span></div>
+      <div class="sub">${deltaHtml(trendOf(flatten(instSeries,'installs'),'installs'))} مقابل الأسبوع السابق</div>
+      <div class="spark">${sparkline(instSeries.map(r=>r.installs),{w:150,h:52,color:'#19D3FF'})}</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">إيراد الإعلانات · ٣٠ يوم</div>
+      <div class="val">${fmtMoney(adm)}<span>USD</span></div>
+      <div class="sub">${deltaHtml(trendOf(flatten(admSeries,'amount'),'amount'))} مقابل الأسبوع السابق</div>
+      <div class="spark">${sparkline(admSeries.map(r=>r.amount),{w:150,h:52,color:'#0B1020'})}</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">إيراد أبل · ٣٠ يوم</div>
+      <div class="val">${fmtMoney(app)}<span>USD</span></div>
+      <div class="sub">من App Store Connect، صافي بعد عمولة أبل</div>
+      <div class="spark">${sparkline(sumSeries('apple','proceeds').map(r=>r.proceeds),{w:150,h:52,color:'#0B1020'})}</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">مشاكل مفتوحة</div>
+      <div class="val">${probs.length}<span>بند</span></div>
+      <div class="sub">
+        <span class="dot r"></span> ${sevCount('high')+sevCount('blocker')} خطر
+        &nbsp;·&nbsp; <span class="dot l"></span> ${sevCount('medium')} متوسط
+        &nbsp;·&nbsp; <span class="dot c"></span> ${sevCount('low')} منخفض
+      </div>
+    </div>`;
+
+  const playLive = DATA.apps.filter(a=>a.play?.version).length;
+  const appleNotLive = DATA.apps.filter(a=>a.play?.version && a.apple?.available && a.apple.state!=='READY_FOR_SALE').length;
+  const dismissed = Object.keys(STATE.dismissed).length;
+  document.getElementById('hero-line').innerHTML = `
+    <span>${DATA.apps.length} تطبيقًا منشورًا</span><span class="sep"></span>
+    <span>${playLive} على جوجل بلاي</span><span class="sep"></span>
+    <span>${appleNotLive} على بلاي ونسخة أبل لم تُنشر بعد</span>
+    ${dismissed?`<span class="sep"></span><span>${dismissed} بند ألغيته</span>`:''}`;
+
+  document.getElementById('n-apps').textContent = DATA.apps.length;
+  document.getElementById('n-problems').textContent = probs.length;
+  document.getElementById('n-quiet').textContent = quietProblems().length;
+
+  // pulse: every day of the period, all apps' ad revenue together
+  const allRev = sumSeries('admob','amount');
+  const vals = allRev.map(r=>r.amount);
+  document.getElementById('pulse').innerHTML =
+    sparkline(vals, {w:1360, h:40, color:'#0B1020', fill:true});
+}
+
+function flatten(rows,key){ return rows.map(r=>({date:r.date,[key]:r[key]})) }
+function sumSeries(provider,key){
+  const map = new Map();
+  for(const app of DATA.apps){
+    const daily = provider==='play' ? app.play?.installs?.daily : provider==='admob' ? app.admob?.daily : app.apple?.sales?.daily;
+    for(const row of (daily||[])){
+      const cur = map.get(row.date) || {date:row.date,[key]:0};
+      cur[key]+= Number(row[key])||0; map.set(row.date,cur);
+    }
+  }
+  return [...map.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+/* ---------- render: apps ---------- */
+function renderApps(){
+  const q = (document.getElementById('q').value||'').trim().toLowerCase();
+  const apps = DATA.apps.filter(a=> !q || (a.name||'').toLowerCase().includes(q) || (a.name_ar||'').includes(q) || a.id.includes(q));
+  apps.sort((a,b)=>{
+    const sa = worstSeverity(a), sb = worstSeverity(b);
+    const w = x => x ? (SEV[x.severity]?.w||0) : -1;
+    if(w(sb)!==w(sa)) return w(sb)-w(sa);
+    return windowSum(b.admob?.daily,'amount',30) - windowSum(a.admob?.daily,'amount',30);
+  });
+  const el = document.getElementById('view-apps');
+  if(!apps.length){ el.innerHTML = '<div class="empty">لا يوجد تطبيق بهذا الاسم</div>'; return }
+  const SORT = window.__SORT || 'probs';
+  if(SORT==='rev') apps.sort((a,b)=>windowSum(b.admob?.daily,'amount',30)-windowSum(a.admob?.daily,'amount',30));
+  else if(SORT==='inst') apps.sort((a,b)=>windowSum(b.play?.installs?.daily,'installs',30)-windowSum(a.play?.installs?.daily,'installs',30));
+  else if(SORT==='name') apps.sort((a,b)=>(a.name_ar||a.id).localeCompare(b.name_ar||b.id,'ar'));
+  const topRev = new Set([...apps].sort((a,b)=>windowSum(b.admob?.daily,'amount',30)-windowSum(a.admob?.daily,'amount',30)).slice(0,2).map(a=>a.id));
+  apps.sort((a,b)=> (topRev.has(b.id)?1:0) - (topRev.has(a.id)?1:0));
+  el.innerHTML = apps.map(app=>{
+    const w = worstSeverity(app);
+    const edge = w ? SEV[w.severity].c : 'rgba(25,211,255,.35)';
+    const inst = windowSum(app.play?.installs?.daily,'installs',30);
+    const rev  = windowSum(app.admob?.daily,'amount',30);
+    const tInst = trendOf(app.play?.installs?.daily,'installs');
+    const tRev  = trendOf(app.admob?.daily,'amount');
+    const cnt = (app.findings||[]).filter(f=>f.layer!=='quiet' && !isDismissed(f)).length;
+    let surge = '';
+    if(tRev.pct!==null && tRev.pct>=50) surge = '<div class="badge c">▲ صعود</div>';
+    else if(tRev.pct!==null && tRev.pct<=-50) surge = '<div class="badge r">▼ هبوط</div>';
+    const playChip = app.play?.version
+      ? `<span class="chip ok">بلاي ${esc(app.play.version)}</span>`
+      : `<span class="chip">بلاي غير منشور</span>`;
+    const appleChip = app.apple?.available
+      ? (app.apple.state==='READY_FOR_SALE'
+          ? `<span class="chip ok">أبل مباشر</span>`
+          : `<span class="chip warn">أبل ${esc(appleStateAr(app.apple.state))}</span>`)
+      : `<span class="chip">أبل غير موجود</span>`;
+    return `<article class="tile ${topRev.has(app.id)?'big':''}" data-app="${esc(app.id)}" style="--edge:${edge}">
+      <div class="top">
+        <div class="names">
+          <div class="en">${esc(app.name)}</div>
+          <div class="ar">${esc(app.name_ar || app.id)}</div>
+        </div>
+        ${cnt?`<div class="badge r">${cnt}</div>`:''}
+        ${surge}
+      </div>
+      <div class="charts">
+        <div class="ch">
+          <div class="cap"><span>التثبيتات</span><b>${fmtN(inst)}</b></div>
+          ${sparkline(series(app.play?.installs?.daily,'installs',30),{w:150,h:38,color: tInst.pct!==null&&tInst.pct<0?'#FF5C39':'#19D3FF'})}
+        </div>
+        <div class="ch">
+          <div class="cap"><span>الإعلانات</span><b>${fmtMoney(rev)}</b></div>
+          ${bars(series(app.admob?.daily,'amount',30),{w:96,h:38,color: tRev.pct!==null&&tRev.pct<0?'#FF5C39':'#19D3FF'})}
+        </div>
+      </div>
+      <div class="foot">
+        ${playChip}${appleChip}
+        ${deltaHtml(tInst)}<span style="font-size:10.5px;color:rgba(239,236,230,.4)">تثبيت</span>
+      </div>
+    </article>`;
+  }).join('');
+  el.querySelectorAll('.tile').forEach(t=>t.addEventListener('click',()=>openApp(t.dataset.app)));
+}
+
+function appleStateAr(s){
+  return {'READY_FOR_SALE':'مباشر','WAITING_FOR_REVIEW':'قيد المراجعة','IN_REVIEW':'قيد المراجعة',
+    'PREPARE_FOR_SUBMISSION':'مسودة','PENDING_DEVELOPER_RELEASE':'بانتظار الإصدار',
+    'PROCESSING_FOR_APP_STORE':'قيد المعالجة','REJECTED':'مرفوض','DEVELOPER_REJECTED':'مرفوض',
+    'PENDING_APPLE_RELEASE':'بانتظار أبل','METADATA_REJECTED':'بيانات مرفوضة'}[s] || s;
+}
+
+/* ---------- render: problems ---------- */
+function findingCard(f, quiet){
+  const dismissed = isDismissed(f);
+  const note = STATE.dismissed[f.id]?.note || '';
+  const comment = STATE.comments[f.id] || '';
+  const sev = SEV[f.severity] || SEV.low;
+  const dstate = STATE.delivery[f.id] || 'not_sent';
+  const dlabel = {not_sent:'لم تُرسل', sent:'أُرسلت', answered:'تم الرد'}[dstate];
+  return `<div class="pcard ${dismissed?'dismissed':''}" style="--sev:${sev.c}" data-fid="${esc(f.id)}">
+    <div class="edge"></div>
+    <div class="body">
+      <div class="hd">
+        <span class="app">${esc(f.app.name_ar || f.app.name)}</span>
+        <span class="chip ${f.severity==='high'||f.severity==='blocker'?'bad':f.severity==='medium'?'warn':'ok'}">${sev.ar}</span>
+        <span class="chip">${esc(ownerAr(f.owner))}</span>
+        <span class="chip">${dlabel}</span>
+      </div>
+      <h3>${esc(f.title)}</h3>
+      <p class="detail">${esc(f.detail)}</p>
+      <div class="rule">القاعدة: ${esc(f.rule)}</div>
+      ${dismissed && note ? `<div class="note">ملاحظتك: ${esc(note)}</div>`:''}
+      <div class="row">
+        <textarea data-comment placeholder="ملاحظتك على هذا البند…">${esc(comment)}</textarea>
+      </div>
+      <div class="row">
+        ${dismissed
+          ? `<button class="btn" data-act="restore">استرجاع البند</button>`
+          : `<button class="btn danger" data-act="dismiss">إلغاء — ليس مشكلة</button>`}
+        <button class="btn" data-act="app">فتح التطبيق</button>
+        ${quiet?'<span class="chip">طبقة هادئة — لا تُرسل</span>':''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderProblems(){
+  const list = openProblems().sort((a,b)=>(SEV[b.severity]?.w||0)-(SEV[a.severity]?.w||0));
+  const byOwner = {};
+  for(const f of list) byOwner[f.owner] = (byOwner[f.owner]||0)+1;
+  const el = document.getElementById('view-problems');
+  const head = `<div class="ownrow">${Object.entries(byOwner).sort((a,b)=>b[1]-a[1]).map(([o,n])=>
+      `<span class="chip">${esc(ownerAr(o))} <b style="margin-inline-start:5px">${n}</b></span>`).join('')}</div>`;
+  el.innerHTML = head + (list.length ? list.map(f=>findingCard(f,false)).join('')
+    : '<div class="empty">لا مشاكل مفتوحة. كل التطبيقات نظيفة على القواعد الحالية.</div>');
+  bindCards(el);
+  const ql = quietProblems();
+  const qel = document.getElementById('view-quiet');
+  qel.innerHTML = ql.length ? ql.map(f=>findingCard(f,true)).join('')
+    : '<div class="empty">لا شيء في الطبقة الهادئة.</div>';
+  bindCards(qel);
+}
+
+function bindCards(root){
+  root.querySelectorAll('.pcard').forEach(card=>{
+    const fid = card.dataset.fid;
+    card.querySelector('[data-comment]')?.addEventListener('input', e=>{
+      STATE.comments[fid] = e.target.value; saveState();
+    });
+    card.querySelector('[data-act="dismiss"]')?.addEventListener('click', ()=>{
+      const ta = card.querySelector('[data-comment]');
+      const note = (ta?.value||'').trim();
+      STATE.dismissed[fid] = {note, at: Date.now()};
+      saveState(); renderAll();
+    });
+    card.querySelector('[data-act="restore"]')?.addEventListener('click', ()=>{
+      delete STATE.dismissed[fid]; saveState(); renderAll();
+    });
+    card.querySelector('[data-act="app"]')?.addEventListener('click', ()=>{
+      const f = allFindings().find(x=>x.id===fid);
+      if(f) openApp(f.app.id);
+    });
+  });
+}
+
+/* ---------- render: drawer ---------- */
+function openApp(id){
+  const app = DATA.apps.find(a=>a.id===id);
+  if(!app) return;
+  const inst = windowSum(app.play?.installs?.daily,'installs',30);
+  const inst7 = windowSum(app.play?.installs?.daily,'installs',7);
+  const adm = windowSum(app.admob?.daily,'amount',30);
+  const appRev = windowSum(app.apple?.sales?.daily,'proceeds',30);
+  const units = windowSum(app.apple?.sales?.daily,'units',30);
+  const tI = trendOf(app.play?.installs?.daily,'installs');
+  const tA = trendOf(app.admob?.daily,'amount');
+
+  const locales = (app.play?.listings||[]).map(l=>{
+    const shotN = l.images?.phoneScreenshots?.count||0;
+    const feature = l.images?.featureGraphic?.count||0;
+    return `<tr><td><span class="mono">${esc(l.locale)}</span></td>
+      <td style="text-align:left;font-weight:700">${shotN}/8 ${shotN>=8?'✓':'⚠'}</td>
+      <td style="text-align:left">${feature?'✓':'⚠'}</td>
+      <td style="text-align:left">${l.full_len||0}</td></tr>`;
+  }).join('');
+
+  const appleLocs = (app.apple?.locales||[]).map(l=>{
+    const iphone = (l.sets||[]).filter(s=>(s.type||'').includes('IPHONE'));
+    const biggest = iphone.sort((a,b)=>b.count-a.count)[0];
+    return `<tr><td><span class="mono">${esc(l.locale)}</span></td>
+      <td style="text-align:left;font-weight:700">${biggest?biggest.count:0}/10 ${biggest&&biggest.count>=10?'✓':'⚠'}</td>
+      <td style="text-align:left">${l.keywords_len||0}</td>
+      <td style="text-align:left">${l.support_url?'✓':'⚠'}</td></tr>`;
+  }).join('');
+
+  const shots = [];
+  for(const l of (app.apple?.locales||[]).slice(0,1)){
+    for(const s of (l.sets||[])) for(const u of (s.shots||[]).slice(0,4)) shots.push({u, src:'أبل', type:s.type});
+  }
+  for(const l of (app.play?.listings||[]).slice(0,1)){
+    for(const u of ((l.images?.phoneScreenshots||{}).urls||[]).slice(0,6)) shots.push({u, src:'بلاي', type:'phone'});
+  }
+
+  const prods = {
+    apple: [...(app.apple?.products?.iap||[]).map(p=>p.id), ...(app.apple?.products?.subs||[]).map(p=>p.id)],
+    play: [...(app.play?.products?.one_time||[]).map(p=>p.id), ...(app.play?.products?.subs||[]).map(p=>p.id)],
+  };
+  const fs = (app.findings||[]).filter(f=>!isDismissed(f));
+
+  document.getElementById('dbody').innerHTML = `
+    <h2>${esc(app.name_ar||app.id)}</h2>
+    <div class="sub">${esc(app.name)} · ${esc(app.package)}</div>
+
+    <div class="sect"><h4>الأرقام · ٣٠ يومًا</h4>
+      <div class="statrow">
+        <div class="stat"><div class="l">التثبيتات</div><div class="v">${fmtN(inst)} ${deltaHtml(tI)}</div></div>
+        <div class="stat"><div class="l">إيراد الإعلانات</div><div class="v">${fmtMoney(adm)} ${deltaHtml(tA)}</div></div>
+        <div class="stat"><div class="l">مبيعات أبل</div><div class="v">${fmtMoney(appRev)} <small>${fmtN(units)} نسخة</small></div></div>
+      </div>
+      <div style="margin-top:10px">${sparkline(series(app.play?.installs?.daily,'installs',30),{w:640,h:70,color:'#0B1020'})}</div>
+    </div>
+
+    <div class="sect"><h4>الحالة</h4>
+      <table class="t">
+        <tr><td>جوجل بلاي</td><td>${app.play?.version ? 'إصدار '+esc(app.play.version)+' · '+(app.play.state||'') : 'غير منشور'}</td></tr>
+        <tr><td>أبل</td><td>${app.apple?.available ? esc(app.apple.version||'')+' · '+esc(appleStateAr(app.apple.state)) : 'غير موجود'}</td></tr>
+        <tr><td>وحدات AdMob</td><td>${app.admob?.available ? (app.admob.units||0) : 'غير متاح'}</td></tr>
+        <tr><td>RevenueCat</td><td>${app.revenuecat?.available ? esc(app.revenuecat.name) : 'لا مشروع'}</td></tr>
+      </table>
+    </div>
+
+    ${shots.length?`<div class="sect"><h4>الصور الحالية</h4>
+      <div class="shots">${shots.map(s=>`<img loading="lazy" src="${esc(s.u)}" alt="" referrerpolicy="no-referrer">`).join('')}</div>
+    </div>`:''}
+
+    <div class="sect"><h4>جوجل بلاي · لكل لغة</h4>
+      <table class="t"><tr><td>اللغة</td><td>لقطات</td><td>فيچر</td><td>الوصف</td></tr>${locales||'<tr><td colspan="4">لا بيانات</td></tr>'}</table>
+    </div>
+
+    <div class="sect"><h4>أبل · لكل لغة</h4>
+      <table class="t"><tr><td>اللغة</td><td>لقطات</td><td>كلمات مفتاحية</td><td>روابط</td></tr>${appleLocs||'<tr><td colspan="4">لا بيانات</td></tr>'}</table>
+    </div>
+
+    <div class="sect"><h4>المنتجات</h4>
+      <table class="t">
+        <tr><td>أبل (${prods.apple.length})</td><td>${prods.apple.map(p=>`<span class="mono">${esc(p)}</span>`).join('<br>')||'—'}</td></tr>
+        <tr><td>بلاي (${prods.play.length})</td><td>${prods.play.map(p=>`<span class="mono">${esc(p)}</span>`).join('<br>')||'—'}</td></tr>
+      </table>
+    </div>
+
+    <div class="sect"><h4>البنود (${fs.length})</h4>
+      ${fs.length ? fs.map(f=>`<div class="pcard" style="--sev:${SEV[f.severity]?.c||'#19D3FF'};margin-bottom:10px">
+        <div class="edge"></div><div class="body">
+          <div class="hd"><span class="chip ${f.severity==='high'?'bad':f.severity==='medium'?'warn':'ok'}">${SEV[f.severity]?.ar||f.severity}</span>
+          <span class="chip">${esc(ownerAr(f.owner))}</span></div>
+          <h3 style="font-size:15px">${esc(f.title)}</h3>
+          <p class="detail" style="font-size:12.5px">${esc(f.detail)}</p>
+        </div></div>`).join('') : '<div style="font-size:13px;color:rgba(11,16,32,.5)">لا بنود مفتوحة.</div>'}
+    </div>`;
+  document.getElementById('drawer').classList.add('on');
+}
+
+/* ---------- tabs ---------- */
+function renderAll(){
+  renderChrome(); renderApps(); renderProblems();
+  document.getElementById('view-apps').hidden = TAB!=='apps';
+  document.getElementById('view-problems').hidden = TAB!=='problems';
+  document.getElementById('view-quiet').hidden = TAB!=='quiet';
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  TAB = t.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x===t));
+  renderAll();
+}));
+document.getElementById('q').addEventListener('input', renderApps);
+document.getElementById('sorts').addEventListener('click', e=>{
+  const b = e.target.closest('.sbtn'); if(!b) return;
+  window.__SORT = b.dataset.sort;
+  document.querySelectorAll('.sbtn').forEach(x=>x.classList.toggle('on', x===b));
+  renderApps();
+});
+document.getElementById('dclose').addEventListener('click', ()=>document.getElementById('drawer').classList.remove('on'));
+document.getElementById('drawer').addEventListener('click', e=>{ if(e.target.id==='drawer') e.currentTarget.classList.remove('on') });
+document.getElementById('export').addEventListener('click', async ()=>{
+  const payload = {dismissed:STATE.dismissed, comments:STATE.comments, delivery:STATE.delivery};
+  try{ await navigator.clipboard.writeText(JSON.stringify(payload)); 
+    const b=document.getElementById('export'); const t=b.textContent; b.textContent='تم النسخ ✓'; setTimeout(()=>b.textContent=t,1600);
+  }catch(e){ prompt('انسخ هذا النص وأرسله لعمر ٢:', JSON.stringify(payload)) }
+});
+document.getElementById('lockbtn').addEventListener('click', ()=>{ localStorage.removeItem(LS_PASS); location.reload() });
+
+/* ---------- boot ---------- */
+async function unlock(pass, remember){
+  try{
+    DATA = await decryptBoard(pass);
+    if(remember) localStorage.setItem(LS_PASS, pass);
+    document.getElementById('lock').style.display='none';
+    document.getElementById('app').hidden = false;
+    renderAll();
+  }catch(e){
+    document.getElementById('err').textContent = 'كلمة السر غير صحيحة.';
+    localStorage.removeItem(LS_PASS);
+  }
+}
+document.getElementById('go').addEventListener('click', ()=>{
+  const v = document.getElementById('pw').value.trim();
+  if(v) unlock(v, true);
+});
+document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('go').click() });
+(async function(){
+  const saved = localStorage.getItem(LS_PASS);
+  if(saved) unlock(saved, false);
+})();
+</script>
+</body>
+</html>
