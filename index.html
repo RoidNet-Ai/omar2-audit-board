@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=64">
+<link rel="icon" href="assets/icon-512.png?v=65">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=64") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=64") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=65") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=65") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -567,7 +567,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=64" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=65" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -576,14 +576,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v64 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v65 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=64" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=65" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -773,7 +773,7 @@ function permanentDismissed(f){
 }
 function isDismissed(f){ return permanentDismissed(f) || !!STATE.dismissed[f.id] }
 function isPending(f){ return !!STATE.pending[f.id] && !isDismissed(f) }
-function hasNote(f){ return !!(STATE.comments[f.id] || (STATE.pending[f.id] && STATE.pending[f.id].note)) }
+function hasNote(f){ return !!(STATE.comments[f.id] || STATE.pending[f.id]) }
 function isSolved(f){ return !!(STATE.solved && STATE.solved[f.id]) }
 function pruneSolved(){
   const week = 7*24*3600*1000, now = Date.now();
