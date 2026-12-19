@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=52">
+<link rel="icon" href="assets/icon-512.png?v=54">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=52") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=52") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=54") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=54") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -498,13 +498,18 @@ footer .spacer{flex:1}
 .pcard .row{margin-top:8px; gap:6px}
 .pcard .btn{padding:7px 12px; font-size:11.5px}
 .pcard details.evd summary{font-size:10.5px}
+.pill.stale{background:rgba(255,92,57,.16)!important;border-color:rgba(255,92,57,.55)!important}
+.pill.stale b{color:#FF7A5C!important}
+.chip.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
+.ownbar{margin:0 0 10px;font:600 12.5px/1.6 var(--f);color:rgba(239,236,230,.7)}
+.ownbar .lnk{color:#7DD3FC;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=52" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=54" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -513,14 +518,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v52 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v54 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=52" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=54" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -574,7 +579,7 @@ footer .spacer{flex:1}
 <script>
 const LS_STATE = 'omar2.board.state.v1';
 const LS_PASS  = 'omar2.board.pass.v1';
-let DATA = null, STATE = loadState(), TAB = 'apps', RANGE = 30;
+let DATA = null, STATE = loadState(), TAB = 'apps', RANGE = 30, OWNER_FILTER = null;
 const RANGES = [7, 30, 90, 180];
 
 function normalizePass(v){
@@ -727,7 +732,11 @@ function trackSolved(){
   for(const f of allFindings()) STATE.seen[f.id] = {title: f.title, app: f.app.name_ar || f.app.name, package: f.app.package};
   pruneSolved(); saveState();
 }
-function openProblems(){ return allFindings().filter(f=>f.layer!=='quiet' && !isDismissed(f) && !hasNote(f)) }
+function ownerFromHash(){
+  const m = /[#&]o=(omar|musa)/.exec(location.hash || '');
+  return m ? (m[1]==='omar' ? 'Omar 1' : 'Musa/Muse') : null;
+}
+function openProblems(){ return allFindings().filter(f=>f.layer!=='quiet' && !isDismissed(f) && !hasNote(f) && (!OWNER_FILTER || f.owner===OWNER_FILTER)) }
 function notedProblems(){ return allFindings().filter(f=>f.layer!=='quiet' && !isDismissed(f) && hasNote(f)) }
 function quietProblems(){ return allFindings().filter(f=>f.layer==='quiet' && !isDismissed(f)) }
 function worstSeverity(app){
@@ -741,6 +750,11 @@ function renderChrome(){
   const g = new Date(DATA.generated_at);
   document.getElementById('hdr-date').textContent =
     `${g.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][g.getMonth()]} · ${String(g.getHours()).padStart(2,'0')}:${String(g.getMinutes()).padStart(2,'0')}`;
+  {
+    const ageH = (Date.now() - Number(DATA.generated_at)) / 3600000;
+    const pill = document.getElementById('hdr-date').closest('.pill');
+    if(ageH > 24 && pill){ pill.classList.add('stale'); document.getElementById('hdr-date').textContent += ' · البيانات قديمة'; }
+  }
   document.getElementById('hdr-period').textContent =
     ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+DATA.period[0].slice(5,7)-1] + ' ' + DATA.period[0].slice(8) +
     ' → ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+DATA.period[1].slice(5,7)-1] + ' ' + DATA.period[1].slice(8);
@@ -1002,7 +1016,7 @@ function todayISO(){
    GitHub signs him in and he presses Submit. */
 function decisionUrl(f, action, note){
   const day = todayISO();
-  const kind = action === 'dismiss' ? 'dismiss' : 'note';
+  const kind = action === 'dismiss' ? 'dismiss' : (action === 'انحل' ? 'solved' : 'note');
   const title = '[قرار] ' + (f.app.name_ar || f.app.name) + ' — ' + f.id;
   const human = [
     '**التطبيق:** ' + (f.app.name_ar || f.app.name) + ' (`' + f.app.package + '`)',
@@ -1109,6 +1123,7 @@ function findingCard(f, quiet){
           ? `<button class="btn" data-act="restore">استرجاع البند</button>`
           : `<button class="btn danger" data-act="dismiss">ليس مشكلة</button>`}
         <button class="btn" data-act="send">إرسال ملاحظتي</button>
+        <button class="btn" data-act="solved">انحل</button>
         ${deepLink(f)}
         ${quiet?'<span class="chip">غير عاجل — ما ينرسل</span>':''}
         <span class="hint">يفتح GitHub · يصل القرار إلى عمر وموسى</span>
@@ -1123,10 +1138,16 @@ function renderProblems(){
   for(const f of list) byOwner[f.owner] = (byOwner[f.owner]||0)+1;
   const el = document.getElementById('view-problems');
   const head = `<div class="ownrow">${Object.entries(byOwner).sort((a,b)=>b[1]-a[1]).map(([o,n])=>
-      `<span class="chip">${esc(ownerAr(o))} <b style="margin-inline-start:5px">${n}</b></span>`).join('')}</div>`;
+      `<span class="chip${OWNER_FILTER===o?' on':''}" data-owner="${esc(o)}" role="button">${esc(ownerAr(o))} <b style="margin-inline-start:5px">${n}</b></span>`).join('')}</div>`
+    + (OWNER_FILTER ? `<div class="ownbar">بتشوف شغلات ${esc(ownerAr(OWNER_FILTER))} بس · <span class="lnk" id="ownclear" role="button">عرض الكل</span></div>` : '');
   el.innerHTML = head + (list.length ? list.map(f=>findingCard(f,false)).join('')
     : '<div class="empty">ما في مشاكل مفتوحة الحين.</div>');
   bindCards(el);
+  el.querySelectorAll('[data-owner]').forEach(c=>c.addEventListener('click', ()=>{
+    OWNER_FILTER = (OWNER_FILTER === c.dataset.owner) ? null : c.dataset.owner;
+    renderAll();
+  }));
+  document.getElementById('ownclear')?.addEventListener('click', ()=>{ OWNER_FILTER = null; renderAll(); });
   const noted = notedProblems();
   document.getElementById('n-notes').textContent = arCount(noted.length,'بند','بندان','بنود','بندًا');
   const nel = document.getElementById('view-notes');
@@ -1223,6 +1244,16 @@ function bindCards(root){
       STATE.pending[fid] = {action:'note', note, at: Date.now()};
       saveState();
       window.open(decisionUrl(f, 'ملاحظة', note), '_blank');
+      renderAll();
+    });
+    card.querySelector('[data-act="solved"]')?.addEventListener('click', ()=>{
+      const f = allFindings().find(x=>x.id===fid);
+      const note = (card.querySelector('[data-comment]')?.value||'').trim();
+      if(!f) return;
+      STATE.solved[fid] = {at: Date.now(), title: f.title, app: f.app.name_ar || f.app.name, package: f.app.package};
+      STATE.pending[fid] = {action:'solved', note, at: Date.now()};
+      saveState();
+      window.open(decisionUrl(f, 'انحل', note), '_blank');
       renderAll();
     });
     card.querySelector('[data-act="restore"]')?.addEventListener('click', ()=>{
@@ -1509,12 +1540,30 @@ document.getElementById('lockbtn').addEventListener('click', ()=>{ localStorage.
 
 /* ---------- boot ---------- */
 function showBoard(){
+  mergeServerState();
+  OWNER_FILTER = ownerFromHash();
+  if(OWNER_FILTER) TAB = 'problems';
   document.getElementById('lock').style.display = 'none';
   document.getElementById('app').hidden = false;
   const t = new URLSearchParams(location.search).get('tab');
   if(t === 'problems' || t === 'quiet'){ TAB = t; }
   renderAll();
   if(t) document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.tab===t));
+}
+function mergeServerState(){
+  const s = DATA && DATA.state; if(!s) return;
+  let changed = false;
+  for(const id of (s.dismissed||[])){
+    if(!STATE.dismissed[id]){ STATE.dismissed[id] = {at:0, server:true}; changed = true; }
+    if(STATE.pending[id]) { delete STATE.pending[id]; changed = true; }
+  }
+  for(const [id,txt] of Object.entries(s.comments||{})){
+    if(txt && STATE.comments[id] !== txt){ STATE.comments[id] = txt; changed = true; }
+  }
+  for(const [id,v] of Object.entries(s.solved||{})){
+    if(!STATE.solved[id]){ STATE.solved[id] = (v && v.at) ? v : {at: Date.now()}; changed = true; }
+  }
+  if(changed) saveState();
 }
 async function unlockWithKey(K){
   const pack = await loadPack();
