@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=72">
+<link rel="icon" href="assets/icon-512.png?v=73">
 <style>
 /* ================= عمر ٢ — design system v2 =================
    one type scale (12 / 15 / 22) · one spacing scale (4/8/12/16/24/32)
@@ -430,7 +430,7 @@ footer .spacer{flex:1}
 }
 @media (min-width:900px){
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
   .revhead{grid-template-columns:repeat(4,minmax(0,1fr))}
   .live{display:inline-flex}
   .lrow{grid-template-columns:64px repeat(5,1fr)}
@@ -438,7 +438,7 @@ footer .spacer{flex:1}
 }
 @media (min-width:1200px){
   .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
   .wrap{padding-inline:var(--sp5)}
   header.bar{padding-inline:var(--sp5)}
 }
@@ -524,7 +524,7 @@ details.kvr .kd a{color:var(--accent)}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=72" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=73" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -533,14 +533,14 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v72 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v73 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" title="الرئيسية">
-      <img src="assets/logo-paper.svg?v=72" alt="RoidNet">
+      <img src="assets/logo-paper.svg?v=73" alt="RoidNet">
       <span class="t">لوحة عمر ٢</span>
     </div>
     <span class="stamp"><span class="sl">آخر قراءة </span><b id="hdr-date" dir="ltr">—</b></span>
@@ -840,7 +840,15 @@ function renderChrome(){
   const adImpr = p => adDays.reduce((a,day)=>{ const c=((DATA.admob_platform||{}).daily||{})[p]||{}; return a + ((c[day]||[0,0])[1]||0); },0);
   const adShare = p => { const a=(adSplit&&adSplit.Android)||0, i=(adSplit&&adSplit.iOS)||0, t=a+i;
     return t ? Math.round(((p==='iOS'?i:a)/t)*100) : 0; };
-  const adSpark = p => sparkline(adSeriesFor(p),{w:200,h:44,color:p==='iOS'?'#FBBF24':'#34D399',fluid:true});
+  const adSpark = p => sparkline(adSeriesFor(p),{w:200,h:44,color:p==='iOS'?'#A78BFA':'#3DDC97',fluid:true});
+  const adDays2 = (()=>{ const end=new Date(DATA.period[1]+'T00:00:00Z'); const a=[];
+    for(let i=RANGE*2-1;i>=0;i--){ const d=new Date(end); d.setUTCDate(d.getUTCDate()-i); a.push(d.toISOString().slice(0,10)); } return a; })();
+  const adPlatWin = (p, off) => { const from = off ? adDays2.slice(0, RANGE) : adDays2.slice(RANGE);
+    return from.reduce((a, day) => { const c = ((DATA.admob_platform||{}).daily||{})[p]||{}; return a + ((c[day]||[0])[0]||0); }, 0); };
+  const adPlatDelta = p => { const last = adPlatWin(p,0), prev = adPlatWin(p,1);
+    let pct = null; if(prev >= 0.01) pct = (last-prev)/prev*100; else if(last > 0) pct = 999;
+    return {last, prev, pct}; };
+  const adUnknown = Math.max(0, (adm||0) - ((adSplit&&adSplit.Android)||0) - ((adSplit&&adSplit.iOS)||0));
 
   const ICON = {
     dl: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',
@@ -866,10 +874,16 @@ function renderChrome(){
            delta: deltaHtml(trendOf(sumSeries('apple','units'),'units')),
            spark: sparkline(sumSeries('apple','units').map(r=>r.units),{w:200,h:44,color:'#A78BFA',fluid:true}),
            info: L(['<span class="evh">تثبيتات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, 'عدد التثبيتات، ومعاها التثبيتات المجانية']) }),
-    card({ lab: 'إعلانات · AdMob', color:'#FFD84D', icon: ICON.coin, val: fmtMoney(adm), unit: 'USD',
-           delta: deltaHtml(trendOf(flatten(admSeries,'amount'),'amount')),
-           spark: sparkline(admSeries.map(r=>r.amount),{w:200,h:44,color:'#FFD84D',fluid:true}),
-           info: L(['<span class="evh">إعلانات AdMob</span>', 'المصدر: حساب الإعلانات AdMob', `الفترة: آخر ${RANGE} يومًا`, `أندرويد ${fmtMoney((adSplit&&adSplit.Android)||0)} + iOS ${fmtMoney((adSplit&&adSplit.iOS)||0)}`]) }),
+    card({ lab: 'إعلانات · AdMob · أندرويد', color:'#3DDC97', icon: ICON.coin, val: adSplit ? fmtMoney(adSplit.Android||0) : 'غير موجود', unit: adSplit ? 'USD' : '',
+           delta: adSplit ? deltaHtml(adPlatDelta('Android')) : '',
+           spark: adSplit ? adSpark('Android') : '',
+           info: L(['<span class="evh">إعلانات AdMob · أندرويد</span>', 'المصدر: حساب الإعلانات AdMob', `الفترة: آخر ${RANGE} يومًا`,
+                    `الجهاز: أندرويد · ${adShare('Android')}% من الإعلانات`, `المجموع مع آبل ${fmtMoney(((adSplit&&adSplit.Android)||0)+((adSplit&&adSplit.iOS)||0))}${adUnknown>0.005?' · منصة غير معروفة '+fmtMoney(adUnknown):''}`]) }),
+    card({ lab: 'إعلانات · AdMob · آبل', color:'#A78BFA', icon: ICON.coin, val: adSplit ? fmtMoney(adSplit.iOS||0) : 'غير موجود', unit: adSplit ? 'USD' : '',
+           delta: adSplit ? deltaHtml(adPlatDelta('iOS')) : '',
+           spark: adSplit ? adSpark('iOS') : '',
+           info: L(['<span class="evh">إعلانات AdMob · آبل</span>', 'المصدر: حساب الإعلانات AdMob', `الفترة: آخر ${RANGE} يومًا`,
+                    `الجهاز: iOS · ${adShare('iOS')}% من الإعلانات`, `المجموع مع أندرويد ${fmtMoney(((adSplit&&adSplit.Android)||0)+((adSplit&&adSplit.iOS)||0))}${adUnknown>0.005?' · منصة غير معروفة '+fmtMoney(adUnknown):''}`]) }),
     card({ lab: 'مبيعات · آبل', color:'#A78BFA', icon: ICON.coin, cls: 'nochart', val: fmtMoney(app), unit: 'USD',
            info: L(['<span class="evh">مبيعات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, `${app>0?'بعملات مختلفة':'ما في عمليات مدفوعة'}`, 'لا تشمل الإعلانات']) }),
     card({ lab: 'مبيعات · جوجل بلاي', color:'#3DDC97', icon: ICON.coin, cls: 'nochart', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
@@ -878,7 +892,10 @@ function renderChrome(){
            act: 'problems',
            info: L(['<span class="evh">مشاكل مفتوحة</span>', 'الحالة الآن', 'ما تتغيّر مع الفترة',
                     `حاد ${sevCount('high')+sevCount('blocker')} · متوسط ${sevCount('medium')} · خفيف ${sevCount('low')}`,
-                    'اضغط تشوف المشاكل']) })
+                    'اضغط تشوف المشاكل']) }),
+    card({ lab: 'تقييمات بلا رد', color:'#FF5C39', val: String((DATA.reviews&&DATA.reviews.totals&&DATA.reviews.totals.unanswered)||0), unit: 'تقييم',
+           act: 'reviews',
+           info: L(['<span class="evh">تقييمات بلا رد</span>', 'الحالة الآن', 'جوجل بلاي ومتجر أبل', 'اضغط تشوف التقييمات']) })
   ].join('');
 
   const kpisEl = document.getElementById('kpis');
@@ -887,6 +904,9 @@ function renderChrome(){
     const ev = b.parentElement.querySelector('.ev');
     ev.hidden = !ev.hidden;
   }));
+  kpisEl.querySelectorAll('[data-act="reviews"]').forEach(el=>{
+    el.addEventListener('click', ()=>{ TAB='reviews'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); });
+  });
   kpisEl.querySelectorAll('[data-act="problems"]').forEach(el=>{
     const go = ()=>{ TAB='problems'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); };
     el.addEventListener('click', go);
