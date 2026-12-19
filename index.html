@@ -541,7 +541,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v81 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v82 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -659,6 +659,8 @@ function arCount(n, one, two, few, many){
 }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
 function fmtNum(v){ const n = Number(v); return Number.isFinite(n) ? (Math.abs(n % 1) > 0.0001 ? n.toFixed(2) : String(n)) : String(v); }
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function arDate(v){ if(!v) return '—'; const d = new Date(v); if(isNaN(d)) return '—'; return d.getDate() + ' ' + AR_MONTHS[d.getMonth()]; }
 
 function windowSum(daily, key, days, offset=0){
   if(!daily||!daily.length) return 0;
@@ -1562,7 +1564,7 @@ function chartBlock(vals, dates, color){
   const x = i => (v.length===1 ? w/2 : i*(w/(v.length-1)));
   const y = n => h - 5 - ((n-lo)/(hi-lo))*(h-12);
   const d = v.map((n,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(' ');
-  const tick = iso => iso ? new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) : '';
+  const tick = iso => iso ? arDate(iso+'T00:00:00Z') : '';
   const mid = Math.floor((v.length-1)/2);
   return `<div class="chart"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
       <line x1="0" y1="${h-1}" x2="${w}" y2="${h-1}" stroke="rgba(242,239,233,.14)" stroke-width="1"/>
@@ -1675,7 +1677,7 @@ function openApp(id){
     if(!c.length) return '';
     const names = {play:'جوجل بلاي', apple:'آبل', admob:'AdMob'};
     const times = c.map(k=>(app[k]||{}).carried_from).filter(Boolean);
-    const t = times.length ? new Date(Math.max(...times)).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) : '';
+    const t = times.length ? arDate(Math.max(...times)) : '';
     return `<div class="sub" style="color:var(--warn,#c98)">أرقام ${c.map(k=>names[k]||k).join(' و ')} من آخر قراءة ${t} — القراءة الجديدة فشلت فما غيّرنا الرقم.</div>`;
   })();
   document.getElementById('dtitle').innerHTML = `<h2>${esc(app.name_ar||app.id)}</h2>
