@@ -541,7 +541,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v77 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v78 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -658,6 +658,7 @@ function arCount(n, one, two, few, many){
   return n + ' ' + many;
 }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+function fmtNum(v){ const n = Number(v); return Number.isFinite(n) ? (Math.abs(n % 1) > 0.0001 ? n.toFixed(2) : String(n)) : String(v); }
 
 function windowSum(daily, key, days, offset=0){
   if(!daily||!daily.length) return 0;
@@ -1782,13 +1783,16 @@ function renderCompliance(){
     <div class="cgrid">
       ${vitSource
         ? tile('stability', vit.length ? '!' : (vitHidden ? '·' : '✓'), String(vit.length),
-               vit.length ? 'تعليق وكراش' : (vitHidden ? `ولا واحد مفتوح · ألغيت ${vitHidden}` : 'تعليق وكراش'),
+               vit.length ? 'تعليق وكراش' : (vitHidden ? 'ولا واحد مفتوح' : 'تعليق وكراش'),
                vit.length ? 'bad' : (vitHidden ? 'warn' : 'ok'))
         : tile('stability', '?', '—', 'ما انقرأ', 'warn')}
       ${C.apps_checked ? tile('policy', C.policy_ok === C.apps_checked ? '✓' : '!', C.policy_ok + '/' + C.apps_checked, 'سياسة', C.policy_ok === C.apps_checked ? 'ok' : 'warn')
                        : tile('policy', '?', '—', 'ما انقرأ', 'warn')}
       ${missing.length ? tile('page', '!', String(missing.length), 'صفحة 404', 'bad') : tile('page', '✓', '0', 'صفحة 404', 'ok')}
       ${tile('unv', '?', String(unv.length), 'ما انفحص', unv.length ? 'warn' : 'ok')}
+      ${(()=>{const V=DATA.verify; if(!V) return tile('verify','?','—','فحص الأرقام','warn');
+        const s2=V.summary||{}; const bad=(s2.mismatch||0)+(s2.unverifiable||0);
+        return tile('verify', bad? '!' : '✓', `${s2.ok||0}/${s2.total||0}`, 'فحص الأرقام', bad? 'warn':'ok');})()}
     </div>`;
   const open = (kind) => {
     if(kind === 'stability'){
@@ -1796,6 +1800,15 @@ function renderCompliance(){
         ? `<div class="lnote">${anrN} تطبيق فوق حد التعليق (ANR) و${crashN} فوق حد الكراش، من تقارير جوجل الرسمية لآخر ٧ أيام. الحد عند جوجل 0.47٪ للتعليق و1٪ للكراش.</div>
            <div class="kv">${vit.map(f => `<div class="kvr"><span class="k">${esc(f.app.name_ar || f.app.name)}</span><span class="v">${esc((f.short || f.detail || '').slice(0, 60))}</span></div>`).join('')}</div>`
         : '<div class="lnote">ما في تطبيق فوق حد التعليق أو الكراش في آخر ٧ أيام.</div>');
+    } else if(kind === 'verify'){
+      const V = DATA.verify;
+      if(!V){ openDetail('فحص الأرقام', '<div class="lnote">ما في نتيجة فحص أرقام بهذا البناء.</div>'); return; }
+      const st = r => r.status === 'ok' ? '<span class="chip ok">مطابق</span>' : r.status === 'mismatch' ? '<span class="chip bad">مختلف</span>' : '<span class="chip warn">ما انتحقق</span>';
+      openDetail('فحص الأرقام', `<div class="lnote">كل رقم باللوحة أُعيدت قراءته من مصدره لنفس الفترة ${esc(V.period ? V.period.join(' → ') : '')} · فُحص ${esc(V.checked_at || '')} · مطابق ${(V.summary||{}).ok||0} من ${(V.summary||{}).total||0}.</div>
+        <div class="kv">${(V.rows||[]).map(r=>`<div class="kvr"><span class="k">${esc(r.label)}</span><span class="v">${r.board==null?'—':esc(fmtNum(r.board))} ${st(r)}${r.status!=='ok'?` <span style="color:var(--t3)">· المصدر ${r.source_value==null?'—':esc(fmtNum(r.source_value))}</span>`:''}</span></div>`).join('')}</div>
+        <div class="lnote">${(V.rows||[]).filter(r=>r.note).map(r=>esc(r.label + ': ' + r.note)).join('<br>')}</div>
+        ${(V.not_covered||[]).length?`<div class="lnote">ما بينفحص بعد: ${esc((V.not_covered||[]).join(' · '))}</div>`:''}
+        ${(()=>{const S=DATA.sources||{}; const ks=Object.keys(S); if(!ks.length) return ''; return `<div class="lnote">حالة المصادر: ${ks.map(k=>{const v=S[k]||{}; return esc(({play:'جوجل بلاي',apple:'آبل',admob:'AdMob',revenuecat:'RevenueCat'}[k]||k) + ' ' + (v.status==='ok'?'مقروء':'ما انقرأ') + (v.status==='ok'?'' : (v.last_good? ' · آخر قراءة ' + v.last_good : '')))}).join(' · ')}</div>`;})()}`);
     } else if(kind === 'policy'){
       openDetail('سياسة الخصوصية', `<div class="lnote">${C.policy_ok} من ${C.apps_checked} تطبيق عندها رابط سياسة خصوصية شغّال. السياسات المستخدمة ${C.distinct_policies || 0}.</div>
         <div class="kv">${(C.policies || []).map(p => `<div class="kvr"><span class="k">${p.apps} تطبيق</span><span class="v"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a></span></div>`).join('')}</div>
