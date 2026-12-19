@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=74">
+<link rel="icon" href="assets/icon-512.png?v=75">
 <style>
 /* ================= عمر ٢ — design system v2 =================
    one type scale (12 / 15 / 22) · one spacing scale (4/8/12/16/24/32)
@@ -99,6 +99,12 @@ header.bar{
 .rangesel button.on{background:var(--accent); color:#06121F}
 
 .sorts{display:flex; gap:4px; flex-wrap:wrap}
+.sortrow{display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none;
+  margin:0 0 var(--sp3); padding:2px 0}
+.sortrow::-webkit-scrollbar{display:none}
+.sortrow .slab{flex:none}
+.sortrow .sbtn{flex:none; height:30px}
+.sortrow .sbtn.on{box-shadow:0 0 0 1px var(--accent) inset}
 .sbtn{height:28px; padding:0 10px; border-radius:var(--rp); border:1px solid var(--line);
   background:transparent; color:var(--t2); font-size:var(--fs1); font-weight:700; cursor:pointer}
 .sbtn.on{background:var(--t1); border-color:var(--t1); color:#0A0F1E}
@@ -524,7 +530,7 @@ details.kvr .kd a{color:var(--accent)}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=74" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=75" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -533,14 +539,14 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v74 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v75 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" title="الرئيسية">
-      <img src="assets/logo-paper.svg?v=74" alt="RoidNet">
+      <img src="assets/logo-paper.svg?v=75" alt="RoidNet">
       <span class="t">لوحة عمر ٢</span>
     </div>
     <span class="stamp"><span class="sl">آخر قراءة </span><b id="hdr-date" dir="ltr">—</b></span>
@@ -552,12 +558,6 @@ details.kvr .kd a{color:var(--accent)}
     </button>
     <div class="sheet" id="sheet" hidden>
       <div class="srow"><span class="slab">الفترة</span><span class="rangesel" id="rangesel"></span><span class="pill p-period"><b id="hdr-period">—</b></span></div>
-      <div class="srow"><span class="slab">ترتيب</span><span class="sorts" id="sorts">
-        <button class="sbtn on" data-sort="probs">المشاكل</button>
-        <button class="sbtn" data-sort="rev">إيراد AdMob</button>
-        <button class="sbtn" data-sort="inst">تثبيتات بلاي</button>
-        <button class="sbtn" data-sort="name">الاسم</button>
-      </span></div>
       <div class="srow"><span class="slab">بحث</span><input id="q" type="text" placeholder="ابحث عن تطبيق…"></div>
       <div class="srow"><a class="lnk" href="https://github.com/RoidNet-Ai/omar2-audit/issues?q=is%3Aissue+label%3A%D9%82%D8%B1%D8%A7%D8%B1-%D8%B9%D9%85%D8%B1" target="_blank" rel="noopener">قراراتي ↗</a></div>
     </div>
@@ -577,6 +577,13 @@ details.kvr .kd a{color:var(--accent)}
     <button class="tab" data-tab="quiet">غير عاجل <span class="n" id="n-quiet"></span></button>
   </div>
 
+  <div class="sortrow" id="sorts">
+    <span class="slab">ترتيب</span>
+    <button class="sbtn on" data-sort="probs">المشاكل</button>
+    <button class="sbtn" data-sort="rev">إيراد AdMob</button>
+    <button class="sbtn" data-sort="inst">تثبيتات بلاي</button>
+    <button class="sbtn" data-sort="name">الاسم</button>
+  </div>
   <div id="view-apps" class="grid"></div>
   <div id="view-problems" class="plist" hidden></div>
   <div id="view-notes" class="plist" hidden></div>
