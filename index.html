@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=41">
+<link rel="icon" href="assets/icon-512.png?v=42">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=41") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=41") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=42") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=42") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -332,7 +332,7 @@ header.bar .spacer{flex:1}
   .lrow{grid-template-columns:56px 1fr 1fr}
 }
 .pgrid{display:flex; flex-direction:column; gap:4px; margin-top:6px}
-.prow{display:grid; grid-template-columns:1fr 46px 46px; gap:6px; align-items:center; padding:5px 8px; border-radius:8px; background:rgba(11,16,32,.04)}
+.prow{display:grid; grid-template-columns:1fr 42px 42px 52px; gap:6px; align-items:center; padding:5px 8px; border-radius:8px; background:rgba(11,16,32,.04)}
 .prow.one{background:rgba(224,103,47,.13)}
 .prow .pn{font:700 11.5px/1.2 var(--f); color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .prow .ps{font:800 10px/1 var(--f); text-align:center; border-radius:6px; padding:4px 0}
@@ -487,7 +487,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=41" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=42" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -496,14 +496,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v41 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v42 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=41" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=42" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -1009,22 +1009,30 @@ function decisionUrl(f, action, note){
 
 function productCompare(app){
   const ap = app.apple?.products || {}, pl = app.play?.products || {};
-  const apIds = [...(ap.subs||[]), ...(ap.iap||[])].map(p=>p.id);
-  const plIds = [...(pl.subs||[]), ...(pl.one_time||[])].map(p=>p.id);
+  const rc = app.revenuecat || {};
+  const rcOn = !!rc.available && Array.isArray(rc.products) && rc.products.length > 0;
+  const norm = id => String(id).split(':')[0];
+  const apIds = [...(ap.subs||[]), ...(ap.iap||[])].map(p=>norm(p.id));
+  const plIds = [...(pl.subs||[]), ...(pl.one_time||[])].map(p=>norm(p.id));
+  const rcIds = rcOn ? [...new Set(rc.products.map(norm))] : [];
   const short = id => String(id).split('.').pop().replace(/_/g,' ');
-  const all = [...new Set([...apIds, ...plIds])];
+  const all = [...new Set([...apIds, ...plIds, ...rcIds])];
   const rows = all.map(id=>{
-    const a = apIds.includes(id), b = plIds.includes(id);
-    const cls = (a && b) ? 'both' : 'one';
-    return `<div class="prow ${cls}">
+    const a = apIds.includes(id), b = plIds.includes(id), c = rcIds.includes(id);
+    const miss = !a || !b || (rcOn && !c);
+    return `<div class="prow ${miss?'one':'both'}">
       <span class="pn">${esc(short(id))}</span>
       <span class="ps ${a?'y':'n'}">آبل</span>
       <span class="ps ${b?'y':'n'}">بلاي</span>
+      ${rcOn?`<span class="ps ${c?'y':'n'}">ريفنيو</span>`:''}
     </div>`;
   }).join('');
-  const miss = all.filter(i=>!(apIds.includes(i) && plIds.includes(i))).length;
+  const miss = all.filter(id=>{
+    const a = apIds.includes(id), b = plIds.includes(id), c = rcIds.includes(id);
+    return !a || !b || (rcOn && !c);
+  }).length;
   return `<div class="cmp">
-    <div class="cmphead">${miss?`<span class="cmpbad">${miss} على متجر واحد</span>`:'<span class="cmpok">متطابق</span>'}</div>
+    <div class="cmphead">${miss?`<span class="cmpbad">${miss} ناقص على مصدر</span>`:`<span class="cmpok">موجودة على ${rcOn?'المصادر الثلاثة':'المصدرين'}</span>`}${rcOn?'':'<span class="chip">لا مشروع ريفنيو كات لهذا التطبيق</span>'}</div>
     <div class="pgrid">${rows}</div>
   </div>`;
 }
@@ -1074,7 +1082,7 @@ function findingCard(f, quiet){
       ${f.kind && f.kind.includes('products') ? productCompare(f.app) : `<p class="detail">${esc(shortText(f.detail))}</p>`}
       <details class="evd"><summary>التفاصيل والمصدر</summary>
         <div class="fulltext">${esc(f.detail)}</div>
-        <div class="rule">${esc(f.rule)}</div>
+        <div class="rule">${esc(f.kind && f.kind.includes('products') ? 'قارنّا المنتجات على Google Play وApp Store وريفنيو كات: أي منتج لا يوجد على أحد المصادر الثلاثة يُعدّ ناقصًا.' : f.rule)}</div>
       </details>
       ${dismissed && note ? `<div class="note">ملاحظتك: ${esc(note)}</div>`:''}
       <div class="row">
