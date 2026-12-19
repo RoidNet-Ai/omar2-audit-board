@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=36">
+<link rel="icon" href="assets/icon-512.png?v=37">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=36") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=36") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=37") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=37") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -300,6 +300,13 @@ header.bar .spacer{flex:1}
 @media (max-width:680px){
   .lrow{grid-template-columns:56px 1fr 1fr}
 }
+.pgrid{display:flex; flex-direction:column; gap:4px; margin-top:6px}
+.prow{display:grid; grid-template-columns:1fr 46px 46px; gap:6px; align-items:center; padding:5px 8px; border-radius:8px; background:rgba(11,16,32,.04)}
+.prow.one{background:rgba(224,103,47,.13)}
+.prow .pn{font:700 11.5px/1.2 var(--f); color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.prow .ps{font:800 10px/1 var(--f); text-align:center; border-radius:6px; padding:4px 0}
+.prow .ps.y{background:rgba(15,138,95,.18); color:#0B6B4A}
+.prow .ps.n{background:rgba(11,16,32,.06); color:rgba(11,16,32,.28); text-decoration:line-through}
 .cmp{margin:10px 0 4px; border:1px solid rgba(11,16,32,.1); border-radius:12px; padding:10px 12px; background:rgba(11,16,32,.02)}
 .cmphead{font:800 12px/1.3 var(--f); color:var(--ink); display:flex; gap:8px; align-items:center}
 .cmphead .cmpbad{font:700 10.5px/1 var(--f); color:#B4471E; background:rgba(224,103,47,.15); border-radius:999px; padding:4px 8px}
@@ -449,7 +456,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=36" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=37" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -458,14 +465,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v36 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v37 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=36" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=37" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -485,7 +492,8 @@ footer .spacer{flex:1}
   <div class="tabs">
     <button class="tab on" data-tab="apps">التطبيقات <span class="n" id="n-apps"></span></button>
     <button class="tab" data-tab="problems">المشاكل <span class="n" id="n-problems"></span></button>
-    <button class="tab" data-tab="waiting">بانتظار الوكلاء <span class="n" id="n-waiting"></span></button>
+    <button class="tab" data-tab="notes">ملاحظاتك <span class="n" id="n-notes"></span></button>
+    <button class="tab" data-tab="solved">انحلت <span class="n" id="n-solved"></span></button>
     <button class="tab" data-tab="quiet">طبقة هادئة <span class="n" id="n-quiet"></span></button>
     <div class="search"><input id="q" placeholder="ابحث عن تطبيق…"></div>
   </div>
@@ -500,7 +508,8 @@ footer .spacer{flex:1}
   <div id="leaders" class="leaders"></div>
   <div id="view-apps" class="grid"></div>
   <div id="view-problems" class="plist" hidden></div>
-  <div id="view-waiting" class="plist" hidden></div>
+  <div id="view-notes" class="plist" hidden></div>
+  <div id="view-solved" class="plist" hidden></div>
   <div id="view-quiet" class="plist" hidden></div>
 
   <footer>
@@ -527,7 +536,7 @@ function normalizePass(v){
     .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
     .replace(/\s+/g, '');
 }
-function loadState(){ try{ const v=JSON.parse(localStorage.getItem(LS_STATE)) || {}; v.dismissed=v.dismissed||{}; v.comments=v.comments||{}; v.delivery=v.delivery||{}; v.pending=v.pending||{}; return v }catch(e){ return {dismissed:{},comments:{},delivery:{},pending:{}} } }
+function loadState(){ try{ const v=JSON.parse(localStorage.getItem(LS_STATE)) || {}; v.dismissed=v.dismissed||{}; v.comments=v.comments||{}; v.delivery=v.delivery||{}; v.pending=v.pending||{}; v.solved=v.solved||{}; v.seen=v.seen||{}; return v }catch(e){ return {dismissed:{},comments:{},delivery:{},pending:{},solved:{},seen:{}} } }
 function saveState(){ localStorage.setItem(LS_STATE, JSON.stringify(STATE)) }
 
 /* ---------- crypto ---------- */
@@ -650,7 +659,28 @@ function permanentDismissed(f){
 }
 function isDismissed(f){ return permanentDismissed(f) || !!STATE.dismissed[f.id] }
 function isPending(f){ return !!STATE.pending[f.id] && !isDismissed(f) }
-function openProblems(){ return allFindings().filter(f=>f.layer!=='quiet' && !isDismissed(f)) }
+function hasNote(f){ return !!(STATE.comments[f.id] || (STATE.pending[f.id] && STATE.pending[f.id].note)) }
+function isSolved(f){ return !!(STATE.solved && STATE.solved[f.id]) }
+function pruneSolved(){
+  const week = 7*24*3600*1000, now = Date.now();
+  for(const [id, v] of Object.entries(STATE.solved||{})) if(now - (v.at||0) > week) delete STATE.solved[id];
+}
+function trackSolved(){
+  const ids = new Set(allFindings().map(f=>f.id));
+  STATE.seen = STATE.seen || {};
+  STATE.solved = STATE.solved || {};
+  for(const id of Object.keys(STATE.seen)){
+    if(!ids.has(id) && !STATE.solved[id]){
+      const rec = STATE.seen[id];
+      STATE.solved[id] = {at: Date.now(), title: rec.title, app: rec.app, package: rec.package};
+      delete STATE.seen[id];
+    }
+  }
+  for(const f of allFindings()) STATE.seen[f.id] = {title: f.title, app: f.app.name_ar || f.app.name, package: f.app.package};
+  pruneSolved(); saveState();
+}
+function openProblems(){ return allFindings().filter(f=>f.layer!=='quiet' && !isDismissed(f) && !hasNote(f)) }
+function notedProblems(){ return allFindings().filter(f=>f.layer!=='quiet' && !isDismissed(f) && hasNote(f)) }
 function quietProblems(){ return allFindings().filter(f=>f.layer==='quiet' && !isDismissed(f)) }
 function worstSeverity(app){
   const live=(app.findings||[]).filter(f=>f.layer!=='quiet' && !isDismissed(f));
@@ -951,22 +981,21 @@ function productCompare(app){
   const ap = app.apple?.products || {}, pl = app.play?.products || {};
   const apIds = [...(ap.subs||[]), ...(ap.iap||[])].map(p=>p.id);
   const plIds = [...(pl.subs||[]), ...(pl.one_time||[])].map(p=>p.id);
-  const short = id => String(id).split('.').pop();
+  const short = id => String(id).split('.').pop().replace(/_/g,' ');
   const all = [...new Set([...apIds, ...plIds])];
-  const onlyAp = all.filter(i=>apIds.includes(i) && !plIds.includes(i));
-  const onlyPl = all.filter(i=>plIds.includes(i) && !apIds.includes(i));
-  const both = all.filter(i=>apIds.includes(i) && plIds.includes(i));
-  const chip = (i, cls) => `<span class="pchip ${cls}">${esc(short(i))}</span>`;
+  const rows = all.map(id=>{
+    const a = apIds.includes(id), b = plIds.includes(id);
+    const cls = (a && b) ? 'both' : 'one';
+    return `<div class="prow ${cls}">
+      <span class="pn">${esc(short(id))}</span>
+      <span class="ps ${a?'y':'n'}">آبل</span>
+      <span class="ps ${b?'y':'n'}">بلاي</span>
+    </div>`;
+  }).join('');
+  const miss = all.filter(i=>!(apIds.includes(i) && plIds.includes(i))).length;
   return `<div class="cmp">
-    <div class="cmphead">${arCount(all.length,'منتج واحد','منتجان','منتجات','منتجًا')}
-      ${(onlyAp.length||onlyPl.length)?`<span class="cmpbad">غير متطابق ${onlyAp.length+onlyPl.length}</span>`:'<span class="cmpok">متطابق</span>'}</div>
-    <div class="cmpsides">
-      <div class="side"><div class="h">آبل <b>(${apIds.length})</b></div>
-        ${apIds.length?apIds.map(i=>chip(i, onlyAp.includes(i)?'only':'')).join(''):'<span class="none">لا منتجات</span>'}</div>
-      <div class="side"><div class="h">بلاي <b>(${plIds.length})</b></div>
-        ${plIds.length?plIds.map(i=>chip(i, onlyPl.includes(i)?'only':'')).join(''):'<span class="none">لا منتجات</span>'}</div>
-    </div>
-    <div class="cmpfoot">${both.length} على المتجرين${(onlyAp.length||onlyPl.length)?` · ${onlyAp.length+onlyPl.length} على متجر واحد`:''}</div>
+    <div class="cmphead">${miss?`<span class="cmpbad">${miss} على متجر واحد</span>`:'<span class="cmpok">متطابق</span>'}</div>
+    <div class="pgrid">${rows}</div>
   </div>`;
 }
 
@@ -1044,13 +1073,22 @@ function renderProblems(){
   el.innerHTML = head + (list.length ? list.map(f=>findingCard(f,false)).join('')
     : '<div class="empty">لا مشاكل مفتوحة. كل التطبيقات نظيفة على القواعد الحالية.</div>');
   bindCards(el);
-  const waiting = allFindings().filter(f=>isPending(f));
-  document.getElementById('n-waiting').textContent = arCount(waiting.length,'بند','بندان','بنود','بندًا');
-  const wel = document.getElementById('view-waiting');
-  wel.innerHTML = waiting.length
-    ? `<div class="ownrow"><span class="chip">أرسلتها وتنتظر الوكيل</span></div>` + waiting.map(f=>findingCard(f,false)).join('')
-    : '<div class="empty">لا شيء بانتظار الوكلاء. كل ما أرسلته وصل.</div>';
-  bindCards(wel);
+  const noted = notedProblems();
+  document.getElementById('n-notes').textContent = arCount(noted.length,'بند','بندان','بنود','بندًا');
+  const nel = document.getElementById('view-notes');
+  nel.innerHTML = noted.length ? noted.map(f=>findingCard(f,false)).join('')
+    : '<div class="empty">لا ملاحظات بعد. اكتب ملاحظتك على أي بند وسينتقل هنا.</div>';
+  bindCards(nel);
+  const solvedIds = Object.keys(STATE.solved||{});
+  document.getElementById('n-solved').textContent = arCount(solvedIds.length,'بند','بندان','بنود','بندًا');
+  const sel = document.getElementById('view-solved');
+  sel.innerHTML = solvedIds.length ? solvedIds.map(id=>{
+    const v = STATE.solved[id];
+    const days = Math.max(0, 7 - Math.floor((Date.now()-(v.at||0))/86400000));
+    return `<div class="pcard solved"><div class="edge"></div><div class="body">
+      <div class="hd"><span class="chip ok">انحلت</span><span class="appname">${esc(v.app||'')}</span><span class="chip">${esc(v.package||'')}</span><span class="chip">تُحذف بعد ${days} يوم</span></div>
+      <h3>${esc(v.title||id)}</h3></div></div>`;
+  }).join('') : '<div class="empty">لا بنود محلولة بعد. ينتقل البند هنا تلقائيًا عندما يختفي من البيانات، ويُحذف بعد أسبوع.</div>';
   const ql = quietProblems();
   const qel = document.getElementById('view-quiet');
   qel.innerHTML = ql.length ? ql.map(f=>findingCard(f,true)).join('')
@@ -1357,11 +1395,13 @@ function openApp(id){
 
 /* ---------- tabs ---------- */
 function renderAll(){
+  try{ trackSolved(); }catch(e){}
   renderChrome(); renderApps(); renderProblems();
   document.getElementById('view-apps').hidden = TAB!=='apps';
   document.getElementById('view-problems').hidden = TAB!=='problems';
   document.getElementById('view-quiet').hidden = TAB!=='quiet';
-  document.getElementById('view-waiting').hidden = TAB!=='waiting';
+  document.getElementById('view-notes').hidden = TAB!=='notes';
+  document.getElementById('view-solved').hidden = TAB!=='solved';
 }
 
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
