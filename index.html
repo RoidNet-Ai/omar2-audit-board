@@ -541,7 +541,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v80 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v81 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -1990,6 +1990,12 @@ async function unlockWithKey(K){
     document.getElementById('err').textContent = 'حُمّلت البيانات لكن تعذّر عرض اللوحة. حدّث الصفحة.';
     throw new Error('render');
   }
+  // optional deep link to one app: #k=<key>&app=<package>
+  if(window.__DEEPAPP){
+    const _q = window.__DEEPAPP; window.__DEEPAPP = null;
+    const _a = (DATA.apps||[]).find(a=>a.package===_q || a.id===_q);
+    if(_a) setTimeout(()=>openApp(_a.id), 80);
+  }
 }
 async function unlockWithPass(rawPass){
   const pass = normalizePass(rawPass);
@@ -2020,6 +2026,8 @@ document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter
   const _om = /[#&]o=(omar|musa)/.exec(location.hash || '');
   if(_om) OWNER_FILTER = _om[1] === 'omar' ? 'Omar 1' : 'Musa/Muse';
   const m = /(?:^#|&)k=([A-Za-z0-9_-]+)/.exec(location.hash || '');
+  const _dap = /[#&]app=([A-Za-z0-9._-]+)/.exec(location.hash || '');
+  if(_dap) window.__DEEPAPP = _dap[1];
   if(m){
     try{
       const K = b64u(m[1]);
