@@ -159,6 +159,9 @@ header.bar{
 .tile:hover{border-color:var(--line2)}
 .tile::before{content:""; position:absolute; inset-block:0; inset-inline-start:0; width:3px; background:var(--edge,transparent)}
 .tile .top{display:flex; align-items:flex-start; gap:var(--sp2); min-width:0}
+.ah{display:flex; align-items:center; gap:var(--sp3,12px)}
+.ic{width:40px; height:40px; border-radius:11px; object-fit:cover; flex:0 0 auto;
+    background:var(--s2); box-shadow:0 0 0 1px var(--line)}
 .tile .names{min-width:0; flex:1}
 .tile .en{font-size:var(--fs2); font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .tile .ar{font-size:var(--fs1); font-weight:600; color:var(--t3); margin-top:1px;
@@ -541,7 +544,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v83 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v84 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -1051,6 +1054,7 @@ function renderApps(){
     const revPlay  = playSalesUsd(app);
     return `<article class="tile" data-app="${esc(app.id)}" style="--edge:${edge}">
       <div class="top">
+        ${app.icon?`<img class="ic" src="${esc(app.icon)}" alt="" loading="lazy" width="40" height="40">`:''}
         <div class="names">
           <div class="en">${esc(app.name_ar || app.name)}</div>
           <div class="ar">${esc(app.name)}</div>
@@ -1680,16 +1684,27 @@ function openApp(id){
     const t = times.length ? arDate(Math.max(...times)) : '';
     return `<div class="sub" style="color:var(--warn,#c98)">أرقام ${c.map(k=>names[k]||k).join(' و ')} من آخر قراءة ${t} — القراءة الجديدة فشلت فما غيّرنا الرقم.</div>`;
   })();
-  document.getElementById('dtitle').innerHTML = `<h2>${esc(app.name_ar||app.id)}</h2>
-    <div class="sub">${esc(app.package)}</div>${carriedNote}`;
+  document.getElementById('dtitle').innerHTML = `<div class="ah">
+      ${app.icon?`<img class="ic" src="${esc(app.icon)}" alt="" width="52" height="52" style="width:52px;height:52px;border-radius:14px">`:''}
+      <div><h2>${esc(app.name_ar||app.id)}</h2><div class="sub">${esc(app.package)}</div></div>
+    </div>${carriedNote}`;
   document.getElementById('dbody').innerHTML = `
     <div class="sect"><h4>الإيراد · آخر ${RANGE} يومًا</h4>
       <div class="revlines">
-        ${revLine('إعلانات','AdMob','admob', app.admob?.available?fmtMoney(adm):null, 'أندرويد + iOS معًا', tA)}
+        ${(()=>{
+          const bp = app.admob?.daily_by_platform;
+          if(!bp) return revLine('إعلانات','AdMob','admob', app.admob?.available?fmtMoney(adm):null, 'أندرويد + آيفون', tA);
+          const sumPl = p => { const ks = Object.keys(bp[p]||{}).sort(); return ks.slice(-RANGE).reduce((a,d)=>a+((bp[p][d]||[0])[0]||0),0); };
+          const aP = sumPl('android'), iP = sumPl('ios');
+          if(!Object.keys(bp.android||{}).length && !Object.keys(bp.ios||{}).length)
+            return revLine('إعلانات','AdMob','admob', app.admob?.available?fmtMoney(adm):null, 'أندرويد + آيفون', tA);
+          return revLine('إعلانات','AdMob','admob', fmtMoney(aP), 'أندرويد', null)
+               + revLine('إعلانات','AdMob','admob', fmtMoney(iP), 'آيفون', null);
+        })()}
         ${revLine('مبيعات','جوجل بلاي','play', playUsd===null?null:fmtMoney(playUsd), 'أندرويد', null)}
         ${revLine('مبيعات','آبل','apple', app.apple?.available?fmtMoney(appRev):null, 'iOS', null)}
       </div>
-      <div class="lnote">AdMob ما بيفصل المنصة لكل تطبيق — التقسيم أندرويد/iOS متاح على مستوى الحساب كله بس.</div>
+
     </div>
 
     <div class="sect"><h4>التثبيتات · آخر ${RANGE} يومًا</h4>
