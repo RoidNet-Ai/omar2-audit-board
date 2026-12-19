@@ -24,3 +24,18 @@ side decrypts it and publishes `data/board.enc.json` here.
 ## His decisions
 A comment and a dismissal are stored in the browser (localStorage). A dismissed
 item is excluded from the open counts and from what goes to Musa or Omar 1.
+
+## قرارات المستخدم — GitHub Issues
+
+Each problem card has two buttons: **ليس مشكلة** (dismiss) and **إرسال ملاحظتي** (note).
+Both open a pre-filled new issue on **RoidNet-Ai/omar2-audit** with the label **قرار-عمر**.
+Nothing is posted by the page itself: GitHub signs the user in and the user presses Submit.
+
+- Title: `[قرار] <app name> — <problem id>`
+- Body: app name, package id, problem id, date, action, the user's note, and a hidden block
+  `<!-- omar2-decision {"package":...,"problem":...,"action":"dismiss|note","date":...,"note":...} -->`
+- On each daily pass the run reads open `قرار-عمر` issues, adds `dismiss` decisions to the
+  published `dismissed` list (so they never reappear on any device), and comments the outcome
+  back on the issue.
+- The card chip reads `بانتظار GitHub` until a decision is confirmed in the published list,
+  then `أُلغي بقرارك`. It never claims a send state the page cannot see.
