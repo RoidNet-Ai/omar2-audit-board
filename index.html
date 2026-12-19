@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=7">
+<link rel="icon" href="assets/icon-512.png?v=10">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=7") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=7") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=10") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=10") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -83,6 +83,10 @@ header.bar .spacer{flex:1}
 }
 .pill b{font-weight:800; color:var(--ink)}
 .dot{width:8px; height:8px; border-radius:50%; display:inline-block}
+.rangesel{display:inline-flex; gap:4px; background:rgba(11,16,32,.06); border-radius:999px; padding:4px}
+.rangesel button{border:0; background:transparent; font-family:inherit; font-size:12px; font-weight:700;
+  color:rgba(11,16,32,.55); padding:5px 11px; border-radius:999px; cursor:pointer}
+.rangesel button.on{background:var(--ink); color:var(--paper)}
 .dot.c{background:var(--cyan)} .dot.r{background:var(--coral)} .dot.l{background:var(--lemon)}
 .dot.k{background:var(--ink)}
 
@@ -115,6 +119,7 @@ header.bar .spacer{flex:1}
   margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;
   font-size:12.5px; font-weight:600; color:rgba(11,16,32,.66);
 }
+.hero .line .fresh{font-size:11.5px; color:rgba(11,16,32,.45); font-weight:600}
 .hero .line .sep{width:4px;height:4px;border-radius:50%;background:rgba(11,16,32,.25)}
 
 /* ---------- tabs ---------- */
@@ -206,9 +211,22 @@ header.bar .spacer{flex:1}
 .pcard h3{margin:0; font-size:20px; font-weight:800; letter-spacing:-.015em; line-height:1.35}
 .pcard .detail{margin:6px 0 0; font-size:14px; color:rgba(11,16,32,.72); line-height:1.6;
   display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.pcard .chip{background:rgba(11,16,32,.06); color:rgba(11,16,32,.68)}
+.pcard .chip.bad{background:rgba(255,92,57,.16); color:#B8361B}
+.pcard .chip.warn{background:rgba(255,216,77,.28); color:#7A5A00}
+.pcard .chip.ok{background:rgba(25,211,255,.18); color:#0A6A80}
 .pcard .sevtag{font-size:11px; font-weight:800; letter-spacing:.04em; padding:4px 10px; border-radius:6px;
   background:var(--sev); color:#0B1020}
 .pcard .appname{font-size:15px; font-weight:800; color:var(--ink)}
+.metric{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 4px; max-width:520px}
+.metric .cell{background:#fff; border:1px solid rgba(11,16,32,.10); border-radius:12px; padding:10px 12px}
+.metric .cell .l{font-size:10.5px; font-weight:700; color:rgba(11,16,32,.45)}
+.metric .cell .v{font-size:22px; font-weight:800; letter-spacing:-.02em; margin-top:2px; font-variant-numeric:tabular-nums}
+.metric .cell.now .v{color:var(--ink)}
+.metric .cell.before .v{color:rgba(11,16,32,.5)}
+.metric .cell.chg{background:var(--sev); border-color:transparent}
+.metric .cell.chg .l{color:rgba(11,16,32,.65)}
+.metric .cell.chg .v{color:#0B1020}
 .pcard .rule{margin-top:10px; font-size:11.5px; color:rgba(11,16,32,.45); font-weight:600}
 .pcard .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:14px}
 .pcard textarea{
@@ -300,7 +318,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=7" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=10" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -309,20 +327,21 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v7 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v10 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=7" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=10" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
     <span class="pill">آخر قراءة <b id="hdr-date">—</b></span>
     <span class="pill">الفترة <b id="hdr-period">—</b></span>
     <span class="pill" id="hdr-live"></span>
+    <span class="rangesel" id="rangesel"></span>
   </header>
 
   <section class="hero">
@@ -364,7 +383,8 @@ footer .spacer{flex:1}
 <script>
 const LS_STATE = 'omar2.board.state.v1';
 const LS_PASS  = 'omar2.board.pass.v1';
-let DATA = null, STATE = loadState(), TAB = 'apps';
+let DATA = null, STATE = loadState(), TAB = 'apps', RANGE = 30;
+const RANGES = [7, 30, 90, 180];
 
 function normalizePass(v){
   return (v||'')
@@ -416,9 +436,9 @@ function windowSum(daily, key, days, offset=0){
   return daily.reduce((a,r)=> (r.date>=s && r.date<=e) ? a + (Number(r[key])||0) : a, 0);
 }
 function trendOf(daily, key){
-  const last = windowSum(daily,key,7,0), prev = windowSum(daily,key,7,7);
+  const last = windowSum(daily,key,RANGE,0), prev = windowSum(daily,key,RANGE,RANGE);
   let pct = null;
-  if(prev >= 1) pct = (last-prev)/prev*100;
+  if(prev >= 0.5) pct = (last-prev)/prev*100;
   else if(last > 0) pct = 999;
   return {last, prev, pct};
 }
@@ -484,7 +504,10 @@ function allFindings(){
   for(const app of DATA.apps) for(const f of (app.findings||[])) out.push({...f, app});
   return out;
 }
-function isDismissed(f){ return !!STATE.dismissed[f.id] }
+function isDismissed(f){
+  if(STATE.dismissed[f.id]) return true;
+  return !!(DATA && Array.isArray(DATA.dismissed) && DATA.dismissed.includes(f.id));
+}
 function openProblems(){ return allFindings().filter(f=>f.layer!=='quiet' && !isDismissed(f)) }
 function quietProblems(){ return allFindings().filter(f=>f.layer==='quiet' && !isDismissed(f)) }
 function worstSeverity(app){
@@ -506,10 +529,16 @@ function renderChrome(){
   document.getElementById('hdr-live').innerHTML =
     `<span class="dot c"></span> بلاي <b>${live}</b> · أبل <b>${appleLive}</b>`;
 
-  const inst = DATA.apps.reduce((a,x)=>a+windowSum(x.play?.installs?.daily,'installs',30),0);
-  const adm  = DATA.apps.reduce((a,x)=>a+windowSum(x.admob?.daily,'amount',30),0);
-  const app  = DATA.apps.reduce((a,x)=>a+windowSum(x.apple?.sales?.daily,'proceeds',30),0);
-  const appleUnits = DATA.apps.reduce((a,x)=>a+windowSum(x.apple?.sales?.daily,'units',30),0);
+  document.getElementById('rangesel').innerHTML = RANGES.map(r=>
+    `<button class="${r===RANGE?'on':''}" data-range="${r}">${r} يوم</button>`).join('');
+  document.getElementById('rangesel').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    RANGE = +b.dataset.range; renderAll();
+  }));
+
+  const inst = DATA.apps.reduce((a,x)=>a+windowSum(x.play?.installs?.daily,'installs',RANGE),0);
+  const adm  = DATA.apps.reduce((a,x)=>a+windowSum(x.admob?.daily,'amount',RANGE),0);
+  const app  = DATA.apps.reduce((a,x)=>a+windowSum(x.apple?.sales?.daily,'proceeds',RANGE),0);
+  const appleUnits = DATA.apps.reduce((a,x)=>a+windowSum(x.apple?.sales?.daily,'units',RANGE),0);
   const probs = openProblems();
   const sevCount = s => probs.filter(f=>f.severity===s).length;
 
@@ -518,25 +547,25 @@ function renderChrome(){
 
   document.getElementById('kpis').innerHTML = `
     <div class="kpi">
-      <div class="lab">${inst>0?'التثبيتات · ٣٠ يوم':'تنزيلات أبل · ٣٠ يوم'}</div>
+      <div class="lab">${inst>0?'التثبيتات':'تنزيلات أبل'} · ${RANGE} يومًا</div>
       <div class="val">${fmtN(inst>0?inst:appleUnits)}<span>${inst>0?'تثبيت':'تنزيل'}</span></div>
       <div class="sub">${deltaHtml(trendOf(flatten(instSeries,'installs'),'installs'))} مقابل الأسبوع السابق · ${inst>0?'Google Play':'App Store Connect'}</div>
       <div class="spark">${sparkline((inst>0?instSeries.map(r=>r.installs):sumSeries('apple','units').map(r=>r.units)),{w:150,h:52,color:'#19D3FF'})}</div>
     </div>
     <div class="kpi">
-      <div class="lab">إيراد الإعلانات · ٣٠ يوم</div>
+      <div class="lab">إيراد الإعلانات · ${RANGE} يومًا</div>
       <div class="val">${fmtMoney(adm)}<span>USD</span></div>
       <div class="sub">${deltaHtml(trendOf(flatten(admSeries,'amount'),'amount'))} مقابل الأسبوع السابق · AdMob، USD</div>
       <div class="spark">${sparkline(admSeries.map(r=>r.amount),{w:150,h:52,color:'#0B1020'})}</div>
     </div>
     <div class="kpi">
-      <div class="lab">إيراد أبل · ٣٠ يوم</div>
+      <div class="lab">إيراد أبل · ${RANGE} يومًا</div>
       <div class="val">${fmtMoney(app)}<span>USD</span></div>
-      <div class="sub">App Store Connect، صافي بعد عمولة أبل، USD</div>
+      <div class="sub">App Store Connect، بعد عمولة أبل · ${fmtN(appleUnits)} نسخة · عملات مختلفة</div>
       <div class="spark">${sparkline(sumSeries('apple','proceeds').map(r=>r.proceeds),{w:150,h:52,color:'#0B1020'})}</div>
     </div>
     <div class="kpi">
-      <div class="lab">مشاكل مفتوحة</div>
+      <div class="lab">مشاكل مفتوحة · كل الفترات</div>
       <div class="val">${probs.length}<span>بند</span></div>
       <div class="sub">
         <span class="dot r"></span> ${sevCount('high')+sevCount('blocker')} خطر
@@ -545,6 +574,10 @@ function renderChrome(){
       </div>
     </div>`;
 
+  const lastOf = (getter) => { let m=''; for(const a of DATA.apps){ for(const r of (getter(a)||[])) if(r.date>m) m=r.date; } return m; };
+  const fPlay = lastOf(a=>a.play?.installs?.daily);
+  const fAdmob = lastOf(a=>a.admob?.daily);
+  const fApple = lastOf(a=>a.apple?.sales?.daily);
   const playLive = DATA.apps.filter(a=>a.play?.version).length;
   const appleNotLive = DATA.apps.filter(a=>a.play?.version && a.apple?.available && a.apple.state!=='READY_FOR_SALE').length;
   const dismissed = Object.keys(STATE.dismissed).length;
@@ -552,7 +585,9 @@ function renderChrome(){
     <span>${DATA.apps.length} تطبيقًا منشورًا</span><span class="sep"></span>
     <span>${playLive} على جوجل بلاي</span><span class="sep"></span>
     <span>${appleNotLive} على بلاي ونسخة أبل لم تُنشر بعد</span>
-    ${dismissed?`<span class="sep"></span><span>${dismissed} بند ألغيته</span>`:''}`;
+    ${dismissed?`<span class="sep"></span><span>${dismissed} بند ألغيته</span>`:''}
+    <span class="sep"></span>
+    <span class="fresh">آخر بيانات: بلاي ${fPlay||'—'} · AdMob ${fAdmob||'—'} · أبل ${fApple||'—'}</span>`;
 
   document.getElementById('n-apps').textContent = DATA.apps.length;
   document.getElementById('n-problems').textContent = probs.length;
@@ -586,9 +621,9 @@ function renderApps(){
     const sa = worstSeverity(a), sb = worstSeverity(b);
     const w = x => x ? (SEV[x.severity]?.w||0) : -1;
     if(w(sb)!==w(sa)) return w(sb)-w(sa);
-    return windowSum(b.admob?.daily,'amount',30) - windowSum(a.admob?.daily,'amount',30);
+    return windowSum(b.admob?.daily,'amount',RANGE) - windowSum(a.admob?.daily,'amount',RANGE);
   });
-  const leaders = [...DATA.apps].map(a=>({a, rev: windowSum(a.admob?.daily,'amount',30)}))
+  const leaders = [...DATA.apps].map(a=>({a, rev: windowSum(a.admob?.daily,'amount',RANGE)}))
     .sort((x,y)=>y.rev-x.rev).slice(0,6);
   const leadEl = document.getElementById('leaders');
   leadEl.innerHTML = leaders.map((x,i)=>{
@@ -605,8 +640,8 @@ function renderApps(){
   const el = document.getElementById('view-apps');
   if(!apps.length){ el.innerHTML = '<div class="empty">لا يوجد تطبيق بهذا الاسم</div>'; return }
   const SORT = window.__SORT || 'probs';
-  if(SORT==='rev') apps.sort((a,b)=>windowSum(b.admob?.daily,'amount',30)-windowSum(a.admob?.daily,'amount',30));
-  else if(SORT==='inst') apps.sort((a,b)=>windowSum(b.play?.installs?.daily,'installs',30)-windowSum(a.play?.installs?.daily,'installs',30));
+  if(SORT==='rev') apps.sort((a,b)=>windowSum(b.admob?.daily,'amount',RANGE)-windowSum(a.admob?.daily,'amount',RANGE));
+  else if(SORT==='inst') apps.sort((a,b)=>windowSum(b.play?.installs?.daily,'installs',RANGE)-windowSum(a.play?.installs?.daily,'installs',RANGE));
   else if(SORT==='name') apps.sort((a,b)=>(a.name_ar||a.id).localeCompare(b.name_ar||b.id,'ar'));
   const topRev = new Set([...apps].sort((a,b)=>windowSum(b.admob?.daily,'amount',30)-windowSum(a.admob?.daily,'amount',30)).slice(0,2).map(a=>a.id));
   apps.sort((a,b)=> (topRev.has(b.id)?1:0) - (topRev.has(a.id)?1:0));
@@ -614,8 +649,8 @@ function renderApps(){
     const w = worstSeverity(app);
     const edge = w ? SEV[w.severity].c : 'rgba(25,211,255,.35)';
     const hasInst = (app.play?.installs?.daily||[]).length > 0;
-    const inst = windowSum(app.play?.installs?.daily,'installs',30);
-    const rev  = windowSum(app.admob?.daily,'amount',30);
+    const inst = windowSum(app.play?.installs?.daily,'installs',RANGE);
+    const rev  = windowSum(app.admob?.daily,'amount',RANGE);
     const tInst = trendOf(app.play?.installs?.daily,'installs');
     const tRev  = trendOf(app.admob?.daily,'amount');
     const cnt = (app.findings||[]).filter(f=>f.layer!=='quiet' && !isDismissed(f)).length;
@@ -643,11 +678,11 @@ function renderApps(){
       <div class="charts">
         <div class="ch">
           <div class="cap"><span>${hasInst?'التثبيتات':'تنزيلات أبل'}</span><b>${hasInst?fmtN(inst):(app.numbers?.apple_units_30d||0)}</b></div>
-          ${sparkline(hasInst?series(app.play?.installs?.daily,'installs',30):series(app.apple?.sales?.daily,'units',30),{w:150,h:38,color: (hasInst?tInst:tRev).pct!==null&&(hasInst?tInst:tRev).pct<0?'#FF5C39':'#19D3FF'})}
+          ${sparkline(hasInst?series(app.play?.installs?.daily,'installs',RANGE):series(app.apple?.sales?.daily,'units',RANGE),{w:150,h:38,color: (hasInst?tInst:tRev).pct!==null&&(hasInst?tInst:tRev).pct<0?'#FF5C39':'#19D3FF'})}
         </div>
         <div class="ch">
           <div class="cap"><span>الإعلانات</span><b>${fmtMoney(rev)}</b></div>
-          ${bars(series(app.admob?.daily,'amount',30),{w:96,h:38,color: tRev.pct!==null&&tRev.pct<0?'#FF5C39':'#19D3FF'})}
+          ${bars(series(app.admob?.daily,'amount',RANGE),{w:96,h:38,color: tRev.pct!==null&&tRev.pct<0?'#FF5C39':'#19D3FF'})}
         </div>
       </div>
       <div class="foot">
@@ -667,6 +702,35 @@ function appleStateAr(s){
 }
 
 /* ---------- render: problems ---------- */
+function waLink(f, state, note){
+  const d = new Date();
+  const day = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const lines = [
+    'لوحة التطبيقات — ردّي على بند',
+    'التطبيق: ' + f.app.package,
+    'البند: ' + f.id,
+    'الحالة: ' + state,
+    'التاريخ: ' + day,
+  ];
+  if(note) lines.push('ملاحظتي: ' + note);
+  return 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+}
+
+function metricBlock(f){
+  const ev = f.evidence || {};
+  const isMoney = f.kind.startsWith('revenue');
+  if(ev.last7 === undefined || ev.prev7 === undefined) return '';
+  const now = ev.last7, before = ev.prev7;
+  const pct = before ? (now - before) / before * 100 : null;
+  const fmt = v => isMoney ? fmtMoney(v) : fmtN(v);
+  const chg = pct === null ? '—' : (pct > 0 ? '+' : '') + pct.toFixed(0) + '%';
+  return `<div class="metric">
+    <div class="cell now"><div class="l">آخر ٧ أيام</div><div class="v">${fmt(now)}</div></div>
+    <div class="cell before"><div class="l">الـ٧ أيام قبلها</div><div class="v">${fmt(before)}</div></div>
+    <div class="cell chg"><div class="l">التغيير</div><div class="v">${chg}</div></div>
+  </div>`;
+}
+
 function findingCard(f, quiet){
   const dismissed = isDismissed(f);
   const note = STATE.dismissed[f.id]?.note || '';
@@ -685,6 +749,7 @@ function findingCard(f, quiet){
         <span class="chip">${dlabel}</span>
       </div>
       <h3>${esc(f.title)}</h3>
+      ${metricBlock(f)}
       <p class="detail">${esc(f.detail)}</p>
       <div class="rule">القاعدة: ${esc(f.rule)}</div>
       ${dismissed && note ? `<div class="note">ملاحظتك: ${esc(note)}</div>`:''}
@@ -694,7 +759,8 @@ function findingCard(f, quiet){
       <div class="row">
         ${dismissed
           ? `<button class="btn" data-act="restore">استرجاع البند</button>`
-          : `<button class="btn danger" data-act="dismiss">إلغاء — ليس مشكلة</button>`}
+          : `<button class="btn danger" data-act="dismiss">ليس مشكلة — أرسلها لعمر ٢</button>`}
+        <button class="btn" data-act="send">إرسال ملاحظتي</button>
         ${deepLink(f)}
         ${quiet?'<span class="chip">طبقة هادئة — لا تُرسل</span>':''}
       </div>
@@ -760,8 +826,9 @@ function openProducts(app){
   document.getElementById('dbody').innerHTML = `
     <h2>${esc(app.name_ar||app.id)}</h2>
     <div class="sub">${esc(app.package)}</div>
-    <div class="sect"><h4>أبل (${a.length})</h4>${a.length?a.map(row).join('<br>'):'—'}</div>
-    <div class="sect"><h4>جوجل بلاي (${b.length})</h4>${b.length?b.map(row).join('<br>'):'—'}</div>
+    ${a.length?`<div class="sect"><h4>أبل (${a.length})</h4>${a.map(row).join('<br>')}</div>`:''}
+    ${b.length?`<div class="sect"><h4>جوجل بلاي (${b.length})</h4>${b.map(row).join('<br>')}</div>`:''}
+    ${(!a.length && !b.length)?'<div class="sect"><h4>المنتجات</h4>لا منتجات مسجلة على أي من المتجرين.</div>':''}
     <div class="sect"><h4>روابط</h4>
       <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=${encodeURIComponent(app.package)}">صفحة جوجل بلاي</a>
       ${app.apple?.id?`<a class="btn" target="_blank" rel="noopener" href="https://appstoreconnect.apple.com/apps/${esc(app.apple.id)}/distribution/iaps">منتجات أبل في App Store Connect</a>`:''}
@@ -776,10 +843,18 @@ function bindCards(root){
       STATE.comments[fid] = e.target.value; saveState();
     });
     card.querySelector('[data-act="dismiss"]')?.addEventListener('click', ()=>{
+      const f = allFindings().find(x=>x.id===fid);
       const ta = card.querySelector('[data-comment]');
       const note = (ta?.value||'').trim();
       STATE.dismissed[fid] = {note, at: Date.now()};
-      saveState(); renderAll();
+      saveState();
+      if(f) window.open(waLink(f, 'ليس مشكلة', note), '_blank');
+      renderAll();
+    });
+    card.querySelector('[data-act="send"]')?.addEventListener('click', ()=>{
+      const f = allFindings().find(x=>x.id===fid);
+      const note = (card.querySelector('[data-comment]')?.value||'').trim();
+      if(f) window.open(waLink(f, isDismissed(f)?'ليس مشكلة':'ملاحظة', note), '_blank');
     });
     card.querySelector('[data-act="restore"]')?.addEventListener('click', ()=>{
       delete STATE.dismissed[fid]; saveState(); renderAll();
@@ -803,11 +878,10 @@ function bindCards(root){
 function openApp(id){
   const app = DATA.apps.find(a=>a.id===id);
   if(!app) return;
-  const inst = windowSum(app.play?.installs?.daily,'installs',30);
-  const inst7 = windowSum(app.play?.installs?.daily,'installs',7);
-  const adm = windowSum(app.admob?.daily,'amount',30);
-  const appRev = windowSum(app.apple?.sales?.daily,'proceeds',30);
-  const units = windowSum(app.apple?.sales?.daily,'units',30);
+  const inst = windowSum(app.play?.installs?.daily,'installs',RANGE);
+  const adm = windowSum(app.admob?.daily,'amount',RANGE);
+  const appRev = windowSum(app.apple?.sales?.daily,'proceeds',RANGE);
+  const units = windowSum(app.apple?.sales?.daily,'units',RANGE);
   const tI = trendOf(app.play?.installs?.daily,'installs');
   const tA = trendOf(app.admob?.daily,'amount');
 
@@ -847,13 +921,13 @@ function openApp(id){
     <h2>${esc(app.name_ar||app.id)}</h2>
     <div class="sub">${esc(app.name)} · ${esc(app.package)}</div>
 
-    <div class="sect"><h4>الأرقام · ٣٠ يومًا</h4>
+    <div class="sect"><h4>الأرقام · ${RANGE} يومًا</h4>
       <div class="statrow">
         <div class="stat"><div class="l">${(app.play?.installs?.daily||[]).length?'التثبيتات':'تثبيتات بلاي'}</div><div class="v">${(app.play?.installs?.daily||[]).length?fmtN(inst)+' '+deltaHtml(tI):'<span style="font-size:13px;font-weight:700;color:rgba(11,16,32,.45)">غير متاح</span>'}</div></div>
         <div class="stat"><div class="l">إيراد الإعلانات</div><div class="v">${fmtMoney(adm)} ${deltaHtml(tA)}</div></div>
         <div class="stat"><div class="l">مبيعات أبل</div><div class="v">${fmtMoney(appRev)} <small>${fmtN(units)} نسخة</small></div></div>
       </div>
-      <div style="margin-top:10px">${sparkline(series(app.play?.installs?.daily,'installs',30),{w:640,h:70,color:'#0B1020'})}</div>
+      <div style="margin-top:10px">${sparkline(series(app.play?.installs?.daily,'installs',RANGE),{w:640,h:70,color:'#0B1020'})}</div>
     </div>
 
     <div class="sect"><h4>الحالة</h4>
