@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=60">
+<link rel="icon" href="assets/icon-512.png?v=61">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=60") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=60") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=61") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=61") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -520,6 +520,10 @@ footer .spacer{flex:1}
 .revrow{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px solid rgba(255,255,255,.07); font:600 12.5px/1.7 var(--f)}
 .revstars{color:#FBBF24; white-space:nowrap}
 .revtext{flex:1; color:rgba(239,236,230,.85)}
+.revreply{display:block; margin-top:5px; padding:6px 9px; border-radius:8px; background:rgba(125,211,252,.08);
+  border-inline-start:2px solid rgba(125,211,252,.5); font:600 12px/1.7 var(--f); color:rgba(239,236,230,.75)}
+.revreply b{color:#7DD3FC; font-weight:800}
+.revreply.none{background:rgba(255,92,57,.08); border-inline-start-color:rgba(255,92,57,.5); color:rgba(255,124,92,.9)}
 .revflag{font:700 11px/1.6 var(--f); padding:0 8px; border-radius:6px; white-space:nowrap}
 .revflag.ok{background:rgba(163,230,53,.16); color:#A3E635}
 .revflag.no{background:rgba(255,92,57,.16); color:#FF7C5C}
@@ -531,7 +535,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=60" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=61" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -540,14 +544,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v60 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v61 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=60" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=61" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -1040,7 +1044,7 @@ function todayISO(){
    GitHub signs him in and he presses Submit. */
 const TIER_AR = {lifetime:'مدى الحياة', lifetime_discount:'مدى الحياة (خصم)', yearly:'سنوي', yearly_discount:'سنوي (خصم)',
   monthly:'شهري', monthly_discount:'شهري (خصم)', weekly:'أسبوعي', weekly_discount:'أسبوعي (خصم)'};
-const KIND_AR = {products_mismatch:'المنتجات غير متطابقة بين المتجرين', products_retired_play:'اشتراكات بلاي موقوفة ما بتنحذف', play_shots:'لقطات جوجل بلاي ناقصة',
+const KIND_AR = {products_mismatch:'المنتجات غير متطابقة بين المتجرين', play_shots:'لقطات جوجل بلاي ناقصة',
   apple_shots:'لقطات أبل ناقصة', play_feature:'فيچر جرافيك ناقص', apple_draft:'نسخة أبل مسودة ولم تُقدَّم',
   apple_pending_release:'نسخة أبل انقبلت وتنتظر الإصدار', apple_not_live:'نسخة أبل غير منشورة',
   installs_drop:'هبوط حاد في التثبيتات', installs_dip:'تراجع في التثبيتات', installs_unavailable:'أرقام التثبيت غير متاحة',
@@ -1048,7 +1052,6 @@ const KIND_AR = {products_mismatch:'المنتجات غير متطابقة بي�
   admob_no_units:'سجل إعلانات بلا وحدات', admob_unavailable:'بيانات الإعلانات غير متاحة',
   apple_keywords_en_US:'كلمات أبل المفتاحية فارغة'};
 const FIX_AR = {products_mismatch:'إنشاء المنتجات الناقصة على المتجر الناقص، ومطابقتها مع المتجر الآخر، وربطها بلوحة ريفنيو كات.',
-  products_retired_play:'ما في إجراء. جوجل ما بتسمح بحذف اشتراك تفعّلت خطته الأساسية، فما بتنحذف. البند مو مشكلة.',
   play_shots:'رفع عدد اللقطات للحد المطلوب (8 لكل لغة) في اللغات الناقصة.',
   apple_shots:'رفع عدد اللقطات للحد المطلوب (10 لكل لغة) في اللغات الناقصة.',
   play_feature:'رفع فيچر جرافيك في اللغات الناقصة.',
@@ -1598,7 +1601,10 @@ function renderReviews(){
   const rows = (R.apps || []).map(a => {
     const revs = (a.reviews || []).map(r => `<div class="revrow">
         <span class="revstars">${r.stars ? r.stars + ' ★' : '—'}</span>
-        <span class="revtext">${esc(r.text || '')}</span>
+        <span class="revtext">${esc(r.text || '')}
+          ${r.reply ? `<span class="revreply"><b>ردّك:</b> ${esc(r.reply)}</span>`
+                    : `<span class="revreply none">ما في رد على هذا التقييم.</span>`}
+        </span>
         <span class="revflag ${r.answered ? 'ok' : 'no'}">${r.answered ? 'مردود' : 'بلا رد'}</span>
       </div>`).join('');
     return `<div class="revcard2">
