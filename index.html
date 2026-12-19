@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-store, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png">
+<link rel="icon" href="assets/icon-512.png?v=3">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=3") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=3") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -276,7 +278,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=3" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -284,14 +286,15 @@ footer .spacer{flex:1}
       <button id="go">افتح</button>
     </div>
     <div class="err" id="err"></div>
-    <div class="note">البيانات مشفّرة على الخادم. كلمة السر هي نفسها كلمة سر لوحة عمر ٢، ولا تُخزَّن في الصفحة.</div>
+    <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
+    <div class="note">إصدار الصفحة v3 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand">
-      <img src="assets/logo-navy.svg" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=3" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -339,6 +342,13 @@ const LS_STATE = 'omar2.board.state.v1';
 const LS_PASS  = 'omar2.board.pass.v1';
 let DATA = null, STATE = loadState(), TAB = 'apps';
 
+function normalizePass(v){
+  return (v||'')
+    .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
+    .replace(/\s+/g, '');
+}
 function loadState(){ try{ return JSON.parse(localStorage.getItem(LS_STATE)) || {dismissed:{},comments:{},delivery:{}} }catch(e){ return {dismissed:{},comments:{},delivery:{}} } }
 function saveState(){ localStorage.setItem(LS_STATE, JSON.stringify(STATE)) }
 
@@ -812,21 +822,38 @@ document.getElementById('export').addEventListener('click', async ()=>{
 document.getElementById('lockbtn').addEventListener('click', ()=>{ localStorage.removeItem(LS_PASS); location.reload() });
 
 /* ---------- boot ---------- */
-async function unlock(pass, remember){
+async function unlock(rawPass, remember){
+  const pass = normalizePass(rawPass);
+  let pack;
   try{
-    DATA = await decryptBoard(pass);
+    const res = await fetch('data/board.enc.json', {cache:'no-store'});
+    if(!res.ok) throw new Error('data ' + res.status);
+    pack = await res.json();
+  }catch(e){
+    document.getElementById('err').textContent = 'لم تُحمّل بيانات اللوحة (' + e.message + '). حدّث الصفحة.';
+    return;
+  }
+  try{
+    const key = await derive(pass, b64(pack.salt));
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(pack.nonce)}, key, b64(pack.ct));
+    DATA = JSON.parse(new TextDecoder().decode(plain));
     if(remember) localStorage.setItem(LS_PASS, pass);
     document.getElementById('lock').style.display='none';
     document.getElementById('app').hidden = false;
     renderAll();
   }catch(e){
-    document.getElementById('err').textContent = 'كلمة السر غير صحيحة.';
+    document.getElementById('err').textContent = 'كلمة السر غير صحيحة (' + (e.name||'error') + ').';
     localStorage.removeItem(LS_PASS);
   }
 }
 document.getElementById('go').addEventListener('click', ()=>{
-  const v = document.getElementById('pw').value.trim();
-  if(v) unlock(v, true);
+  const v = document.getElementById('pw').value;
+  if(normalizePass(v)) unlock(v, true);
+});
+document.getElementById('eye')?.addEventListener('click', ()=>{
+  const f = document.getElementById('pw');
+  f.type = f.type === 'password' ? 'text' : 'password';
+  document.getElementById('eye').textContent = f.type === 'password' ? 'إظهار' : 'إخفاء';
 });
 document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('go').click() });
 (async function(){
