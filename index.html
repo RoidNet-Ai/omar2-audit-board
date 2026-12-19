@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=33">
+<link rel="icon" href="assets/icon-512.png?v=34">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=33") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=33") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=34") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=34") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -381,6 +381,7 @@ header.bar .spacer{flex:1}
 .statrow{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
 .stat{background:#fff; border:1px solid rgba(11,16,32,.10); border-radius:14px; padding:13px 14px}
 .stat .l{font-size:10.5px; font-weight:600; color:rgba(11,16,32,.5)}
+.stat .na{font-size:12px; font-weight:700; color:rgba(11,16,32,.42)}
 .stat .v{font-size:20px; font-weight:800; margin-top:3px; letter-spacing:-.01em}
 .stat .v small{font-size:11px; font-weight:600; color:rgba(11,16,32,.45)}
 .shots{display:flex; gap:8px; overflow-x:auto; padding-bottom:8px}
@@ -435,7 +436,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=33" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=34" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -444,14 +445,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v33 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v34 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=33" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=34" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -846,6 +847,7 @@ function renderApps(){
     const w = worstSeverity(app);
     const edge = w ? SEV[w.severity].c : 'rgba(25,211,255,.35)';
     const hasInst = (app.play?.installs?.daily||[]).length > 0;
+    const appleUnitsApp = windowSum(app.apple?.sales?.daily,'units',RANGE);
     const inst = windowSum(app.play?.installs?.daily,'installs',RANGE);
     const rev  = windowSum(app.admob?.daily,'amount',RANGE);
     const tInst = trendOf(app.play?.installs?.daily,'installs');
@@ -874,12 +876,12 @@ function renderApps(){
       </div>
       <div class="charts">
         <div class="ch">
-          <div class="cap"><span>${hasInst?'التثبيتات':'تنزيلات أبل'}</span><b>${hasInst?fmtN(inst):(app.numbers?.apple_units_30d||0)}</b></div>
-          ${sparkline(hasInst?series(app.play?.installs?.daily,'installs',RANGE):series(app.apple?.sales?.daily,'units',RANGE),{w:150,h:38,color:'#19D3FF'})}
+          <div class="cap"><span>تثبيتات بلاي</span><b>${hasInst?fmtN(inst):'غير موجود'}</b></div>
+          ${hasInst?sparkline(series(app.play?.installs?.daily,'installs',RANGE),{w:150,h:34,color:'#19D3FF'}):''}
         </div>
         <div class="ch">
-          <div class="cap"><span>الإعلانات</span><b>${fmtMoney(rev)}</b></div>
-          ${bars(series(app.admob?.daily,'amount',RANGE),{w:96,h:38,color:'rgba(25,211,255,.55)'})}
+          <div class="cap"><span>تحميلات آبل</span><b>${appleUnitsApp?fmtN(appleUnitsApp):'غير موجود'}</b></div>
+          ${appleUnitsApp?sparkline(series(app.apple?.sales?.daily,'units',RANGE),{w:150,h:34,color:'rgba(25,211,255,.55)'}):''}
         </div>
       </div>
       <div class="foot">
@@ -1207,6 +1209,22 @@ function openApp(id){
   const units = windowSum(app.apple?.sales?.daily,'units',RANGE);
   const tI = trendOf(app.play?.installs?.daily,'installs');
   const tA = trendOf(app.admob?.daily,'amount');
+  const appUnits = windowSum(app.apple?.sales?.daily,'units',RANGE);
+  const tU = trendOf(app.apple?.sales?.daily,'units');
+  const playSalesFor = (app) => {
+    const ps = DATA.play_sales;
+    if(!ps || !ps.by_pkg) return '<span class="na">لا تقرير</span>';
+    const row = ps.by_pkg[app.package];
+    if(!row) return '<span class="na">غير موجود</span>';
+    const rates = {}; for(const l of ((ps.usd||{}).lines||[])) rates[l.cur] = l.rate;
+    let usd = 0, any = false;
+    for(const [cur, amt] of Object.entries(row)){
+      const r = rates[cur];
+      if(r){ usd += amt / r; any = true; }
+    }
+    if(!any) return Object.entries(row).map(([c,a])=>`${c} ${a}`).join(' · ');
+    return `${fmtMoney(usd)} <small>${Object.keys(row).join('/')}</small>`;
+  };
 
   const locales = (app.play?.listings||[]).map(l=>{
     const shotN = l.images?.phoneScreenshots?.count||0;
@@ -1246,9 +1264,11 @@ function openApp(id){
 
     <div class="sect"><h4>الأرقام · ${RANGE} يومًا</h4>
       <div class="statrow">
-        <div class="stat"><div class="l">${(app.play?.installs?.daily||[]).length?'التثبيتات':'تثبيتات بلاي'}</div><div class="v">${(app.play?.installs?.daily||[]).length?fmtN(inst)+' '+deltaHtml(tI):'<span style="font-size:13px;font-weight:700;color:rgba(11,16,32,.45)">غير متاح</span>'}</div></div>
-        <div class="stat"><div class="l">إيراد AdMob</div><div class="v">${fmtMoney(adm)} ${deltaHtml(tA)}</div></div>
-        <div class="stat"><div class="l">مبيعات آبل</div><div class="v">${fmtMoney(appRev)} <small>${fmtN(units)} نسخة</small></div></div>
+        <div class="stat"><div class="l">تثبيتات بلاي</div><div class="v">${(app.play?.installs?.daily||[]).length?fmtN(inst)+' '+deltaHtml(tI):'<span class="na">غير موجود</span>'}</div></div>
+        <div class="stat"><div class="l">تحميلات آبل</div><div class="v">${appUnits?fmtN(appUnits)+' '+deltaHtml(tU):'<span class="na">غير موجود</span>'}</div></div>
+        <div class="stat"><div class="l">إيراد AdMob</div><div class="v">${app.admob?.available?fmtMoney(adm)+' '+deltaHtml(tA):'<span class="na">غير موجود</span>'}</div></div>
+        <div class="stat"><div class="l">مبيعات آبل</div><div class="v">${app.apple?.available?fmtMoney(appRev):'<span class="na">غير موجود</span>'}</div></div>
+        <div class="stat"><div class="l">مبيعات Google Play</div><div class="v">${playSalesFor(app)}</div></div>
       </div>
       <div style="margin-top:10px">${sparkline(series(app.play?.installs?.daily,'installs',RANGE),{w:640,h:70,color:'#0B1020'})}</div>
     </div>
