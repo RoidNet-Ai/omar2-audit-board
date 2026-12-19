@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=56">
+<link rel="icon" href="assets/icon-512.png?v=57">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=56") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=56") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=57") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=57") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -503,13 +503,26 @@ footer .spacer{flex:1}
 .chip.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
 .ownbar{margin:0 0 10px;font:600 12.5px/1.6 var(--f);color:rgba(239,236,230,.7)}
 .ownbar .lnk{color:#7DD3FC;text-decoration:underline;cursor:pointer}
+.revhead{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:0 0 10px}
+.revnote{font:600 12px/1.6 var(--f); color:rgba(239,236,230,.55); margin:0 0 14px}
+.revcard{margin-bottom:10px}
+.revcard details{margin-top:8px}
+.revcard summary{cursor:pointer; font:700 12.5px/1.6 var(--f); color:#7DD3FC}
+.revrow{display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px solid rgba(255,255,255,.07); font:600 12.5px/1.7 var(--f)}
+.revstars{color:#FBBF24; white-space:nowrap}
+.revtext{flex:1; color:rgba(239,236,230,.85)}
+.revflag{font:700 11px/1.6 var(--f); padding:0 8px; border-radius:6px; white-space:nowrap}
+.revflag.ok{background:rgba(163,230,53,.16); color:#A3E635}
+.revflag.no{background:rgba(255,92,57,.16); color:#FF7C5C}
+.chip.bad{background:rgba(255,92,57,.16); color:#FF7C5C}
+@media (max-width:760px){ .revhead{grid-template-columns:repeat(2,1fr)} }
 </style>
 </head>
 <body>
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=56" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=57" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -518,14 +531,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v56 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v57 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=56" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=57" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -547,6 +560,7 @@ footer .spacer{flex:1}
     <button class="tab" data-tab="problems">المشاكل <span class="n" id="n-problems"></span></button>
     <button class="tab" data-tab="notes">ملاحظاتك <span class="n" id="n-notes"></span></button>
     <button class="tab" data-tab="solved">انحلت <span class="n" id="n-solved"></span></button>
+    <button class="tab" data-tab="reviews">التقييمات <span class="n" id="n-reviews"></span></button>
     <button class="tab" data-tab="quiet">غير عاجل <span class="n" id="n-quiet"></span></button>
     <div class="search"><input id="q" placeholder="ابحث عن تطبيق…"></div>
   </div>
@@ -563,6 +577,7 @@ footer .spacer{flex:1}
   <div id="view-problems" class="plist" hidden></div>
   <div id="view-notes" class="plist" hidden></div>
   <div id="view-solved" class="plist" hidden></div>
+  <div id="view-reviews" class="plist" hidden></div>
   <div id="view-quiet" class="plist" hidden></div>
 
   <footer>
@@ -1540,12 +1555,57 @@ function openApp(id){
 }
 
 /* ---------- tabs ---------- */
+function reviewStars(avg){
+  if(avg == null) return '—';
+  const full = Math.round(avg * 10) / 10;
+  return full.toFixed(1) + ' ★';
+}
+function renderReviews(){
+  const el = document.getElementById('view-reviews');
+  if(!el) return;
+  const R = DATA && DATA.reviews;
+  const n = document.getElementById('n-reviews');
+  if(!R || !R.totals){
+    if(n) n.textContent = '';
+    el.innerHTML = '<div class="empty">ما وصلت أرقام التقييمات بعد.</div>';
+    return;
+  }
+  const t = R.totals;
+  if(n) n.textContent = t.unanswered ? arCount(t.unanswered, 'واحد بلا رد', 'اتنين بلا رد', 'بلا رد', 'بلا رد') : '';
+  const since = new Date(R.generated_at).toLocaleDateString('en-GB', {day:'2-digit', month:'short'});
+  const card = (lab, val, unit, color) => `<div class="kpi"><div class="kl">${lab}</div>
+    <div class="kv" style="color:${color}">${val}<span class="ku">${unit}</span></div></div>`;
+  const head = `<div class="revhead">
+      ${card('تقييمات جديدة', t.reviews, 'تقييم', '#fff')}
+      ${card('بلا رد', t.unanswered, 'تقييم', t.unanswered ? '#FF5C39' : '#A3E635')}
+      ${card('متوسط النجوم', reviewStars(t.avg), '', '#FBBF24')}
+      ${card('تطبيقات عليها تقييمات', t.apps, 'تطبيق', '#7DD3FC')}
+    </div>
+    <div class="revnote">آخر ${R.window_days} يوم · جوجل بلاي · قُرئت ${since} · أبل بينفتح أول ما يوصل مفتاح دعم العملاء</div>`;
+  const rows = (R.apps || []).map(a => {
+    const revs = (a.reviews || []).map(r => `<div class="revrow">
+        <span class="revstars">${r.stars ? r.stars + ' ★' : '—'}</span>
+        <span class="revtext">${esc(r.text || '')}</span>
+        <span class="revflag ${r.answered ? 'ok' : 'no'}">${r.answered ? 'مردود' : 'بلا رد'}</span>
+      </div>`).join('');
+    return `<div class="pcard revcard">
+      <div class="body">
+        <div class="hd"><span class="appname">${esc(a.name || a.package)}</span>
+          <span class="chip">${esc(a.package)}</span>
+          <span class="chip ${a.unanswered ? 'bad' : 'ok'}">${a.unanswered ? a.unanswered + ' بلا رد' : 'كله مردود'}</span>
+          <span class="chip">${reviewStars(a.avg)}</span></div>
+        <details><summary>${a.total} تقييم — اعرضهم</summary>${revs}</details>
+      </div></div>`;
+  }).join('');
+  el.innerHTML = head + (rows || '<div class="empty">ما في تقييمات بهالفترة.</div>');
+}
 function renderAll(){
   try{ trackSolved(); }catch(e){}
-  renderChrome(); renderApps(); renderProblems();
+  renderChrome(); renderApps(); renderProblems(); renderReviews();
   document.getElementById('view-apps').hidden = TAB!=='apps';
   document.getElementById('view-problems').hidden = TAB!=='problems';
   document.getElementById('view-quiet').hidden = TAB!=='quiet';
+  document.getElementById('view-reviews').hidden = TAB!=='reviews';
   document.getElementById('view-notes').hidden = TAB!=='notes';
   document.getElementById('view-solved').hidden = TAB!=='solved';
 }
