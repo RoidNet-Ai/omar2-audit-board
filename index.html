@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=69">
+<link rel="icon" href="assets/icon-512.png?v=70">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=69") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=69") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=70") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=70") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -562,14 +562,14 @@ footer .spacer{flex:1}
   .revkv{font-size:20px}
 }
 @media (max-width:1100px) and (min-width:561px){ .hero .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important} }
-.compcard{margin:14px 0 0; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:12px 14px}
-.chead{font:800 13px/1.4 var(--f); color:#fff; margin-bottom:8px; display:flex; gap:8px; align-items:baseline}
-.cwhen{font:600 11px/1.4 var(--f); color:rgba(239,236,230,.45)}
-.crow{display:flex; gap:10px; align-items:baseline; padding:5px 0; border-top:1px solid rgba(255,255,255,.06); font:600 12.5px/1.6 var(--f)}
-.clab{color:rgba(239,236,230,.75); min-width:150px}
-.cval{color:#fff; font-weight:800}
-.cval.ok{color:#A3E635} .cval.warn{color:#FBBF24} .cval.bad{color:#FF7C5C}
-.cstate{margin-inline-start:auto; color:rgba(239,236,230,.5); font-weight:600; font-size:11.5px}
+.compcard{margin:14px 0 0; background:var(--paper); border:1px solid rgba(11,16,32,.12); border-radius:var(--r); padding:14px 16px; color:var(--ink)}
+.chead{font:800 13.5px/1.4 var(--f); color:var(--ink); margin-bottom:8px; display:flex; gap:8px; align-items:baseline}
+.cwhen{font:600 11px/1.4 var(--f); color:rgba(11,16,32,.45)}
+.crow{display:flex; gap:10px; align-items:baseline; padding:6px 0; border-top:1px solid rgba(11,16,32,.08); font:600 12.5px/1.6 var(--f)}
+.clab{color:rgba(11,16,32,.7); min-width:170px}
+.cval{color:var(--ink); font-weight:800}
+.cval.ok{color:#3F7A16} .cval.warn{color:#B45309} .cval.bad{color:#B4471E}
+.cstate{margin-inline-start:auto; color:rgba(11,16,32,.5); font-weight:600; font-size:11.5px}
 @media (max-width:560px){ .clab{min-width:0; flex:1} .crow{flex-wrap:wrap} }
 </style>
 </head>
@@ -577,7 +577,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=69" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=70" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -586,14 +586,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v69 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v70 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=69" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=70" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
