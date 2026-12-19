@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=42">
+<link rel="icon" href="assets/icon-512.png?v=43">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=42") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=42") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=43") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=43") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -471,7 +471,12 @@ footer .spacer{flex:1}
 }
 .pcard .body{padding:12px 14px}
 .pcard h3{font-size:15px; margin:6px 0 8px; line-height:1.35}
-.pcard .hd{gap:5px}
+.pcard .hd{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.pcard .sevmark{width:6px; height:22px; border-radius:3px; background:var(--c); flex:0 0 auto}
+.pcard .appname{font:800 16px/1.2 var(--f); color:var(--ink)}
+.pcard .pkgline{font:600 10.5px/1.2 ui-monospace,monospace; color:rgba(11,16,32,.45)}
+.pcard h3.prob{font:700 14px/1.5 var(--f); color:var(--ink); margin:8px 0 6px}
+.pcard .meta{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:4px}
 .pcard .metric{margin:8px 0; gap:6px}
 .pcard .metric .cell{padding:6px 8px; border-radius:8px}
 .pcard .metric .v{font-size:15px}
@@ -487,7 +492,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=42" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=43" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -496,14 +501,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v42 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v43 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=42" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=43" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -1071,13 +1076,12 @@ function findingCard(f, quiet){
     <div class="edge"></div>
     <div class="body">
       <div class="hd">
-        <span class="sevtag">خطورة · ${sev.ar}</span>
+        <span class="sevmark" style="--c:${sev.c}" title="${esc(sev.ar)}"></span>
         <span class="appname">${esc(f.app.name_ar || f.app.name)}</span>
-        <span class="chip">${esc(f.app.package)}</span>
-        <span class="chip">المسؤول · ${esc(ownerAr(f.owner))}</span>
-        ${stateChip}
+        <span class="pkgline">${esc(f.app.package)}</span>
       </div>
-      <h3>${esc(f.title)}</h3>
+      <h3 class="prob">${esc(f.title)}</h3>
+      <div class="meta"><span class="chip">المسؤول · ${esc(ownerAr(f.owner))}</span>${stateChip}</div>
       ${metricBlock(f)}
       ${f.kind && f.kind.includes('products') ? productCompare(f.app) : `<p class="detail">${esc(shortText(f.detail))}</p>`}
       <details class="evd"><summary>التفاصيل والمصدر</summary>
