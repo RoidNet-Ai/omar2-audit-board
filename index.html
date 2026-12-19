@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=46">
+<link rel="icon" href="assets/icon-512.png?v=47">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=46") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=46") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=47") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=47") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -499,7 +499,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=46" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=47" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -508,14 +508,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v46 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v47 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=46" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=47" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -556,7 +556,7 @@ footer .spacer{flex:1}
   <div id="view-quiet" class="plist" hidden></div>
 
   <footer>
-    <span>كل رقم في هذه اللوحة من مصدره: Google Play · App Store Connect · AdMob · RevenueCat، والفترة مكتوبة معه.</span>
+    <span>كل رقم باللوحة جاي من المتجر نفسه، ومكتوب جنبه أي فترة يغطي.</span>
     <span class="spacer"></span>
     <button class="btn ghost" id="export">نسخ ملاحظاتي</button>
     <button class="btn ghost" id="lockbtn">إغلاق</button>
@@ -816,28 +816,28 @@ function renderChrome(){
     card({ lab: 'تثبيتات Google Play', color:'#19D3FF', val: fmtN(inst), unit: 'تثبيت',
            delta: deltaHtml(trendOf(flatten(instSeries,'installs'),'installs')),
            spark: sparkline(instSeries.map(r=>r.installs),{w:200,h:44,color:'#19D3FF',fluid:true}),
-           info: L(['<span class="evh">تثبيتات Google Play</span>', 'المصدر: تقارير تثبيت Play', `الفترة: آخر ${RANGE} يومًا`, `آخر يوم بيانات: ${lastPlay||'-'}`]) }),
+           info: L(['<span class="evh">تثبيتات Google Play</span>', 'المصدر: تقارير التثبيت من Google Play', `الفترة: آخر ${RANGE} يومًا`, `آخر يوم وصلنا منه بيانات: ${lastPlay||'-'}`]) }),
     card({ lab: 'تحميلات آبل', color:'#A78BFA', val: fmtN(appleUnits), unit: 'تحميل',
            delta: deltaHtml(trendOf(sumSeries('apple','units'),'units')),
            spark: sparkline(sumSeries('apple','units').map(r=>r.units),{w:200,h:44,color:'#A78BFA',fluid:true}),
-           info: L(['<span class="evh">تحميلات آبل</span>', 'المصدر: تقرير مبيعات App Store Connect', `الفترة: آخر ${RANGE} يومًا`, 'إجمالي الوحدات، تشمل المجانية']) }),
+           info: L(['<span class="evh">تحميلات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, 'عدد التحميلات، ومعاها التحميلات المجانية']) }),
     card({ lab: 'إعلانات AdMob', color:'#2DD4BF', val: fmtMoney(adm), unit: 'USD',
            delta: deltaHtml(trendOf(flatten(admSeries,'amount'),'amount')),
            spark: sparkline(admSeries.map(r=>r.amount),{w:200,h:44,color:'#2DD4BF',fluid:true}),
-           info: L(['<span class="evh">إعلانات AdMob</span>', 'المصدر: AdMob API', `الفترة: آخر ${RANGE} يومًا`, `أندرويد ${fmtMoney((adSplit&&adSplit.Android)||0)} + iOS ${fmtMoney((adSplit&&adSplit.iOS)||0)}`]) }),
+           info: L(['<span class="evh">إعلانات AdMob</span>', 'المصدر: حساب الإعلانات AdMob', `الفترة: آخر ${RANGE} يومًا`, `أندرويد ${fmtMoney((adSplit&&adSplit.Android)||0)} + iOS ${fmtMoney((adSplit&&adSplit.iOS)||0)}`]) }),
     card({ lab: 'إعلانات أندرويد', color:'#34D399', val: fmtMoney((adSplit&&adSplit.Android)||0), unit: 'USD',
            spark: adSpark('Android'),
-           info: L(['<span class="evh">إعلانات أندرويد</span>', 'المصدر: AdMob API', 'المنصة: Android', `${adShare('Android')}% من الإعلانات · ${fmtN(adImpr('Android'))} ظهور`]) }),
+           info: L(['<span class="evh">إعلانات أندرويد</span>', 'المصدر: حساب الإعلانات AdMob', 'الجهاز: أندرويد', `${adShare('Android')}% من الإعلانات · ${fmtN(adImpr('Android'))} ظهور`]) }),
     card({ lab: 'إعلانات iOS', color:'#FBBF24', val: fmtMoney((adSplit&&adSplit.iOS)||0), unit: 'USD',
            spark: adSpark('iOS'),
-           info: L(['<span class="evh">إعلانات iOS</span>', 'المصدر: AdMob API', 'المنصة: iOS', `${adShare('iOS')}% من الإعلانات · ${fmtN(adImpr('iOS'))} ظهور`]) }),
+           info: L(['<span class="evh">إعلانات iOS</span>', 'المصدر: حساب الإعلانات AdMob', 'الجهاز: آيفون', `${adShare('iOS')}% من الإعلانات · ${fmtN(adImpr('iOS'))} ظهور`]) }),
     card({ lab: 'مبيعات آبل', color:'#F472B6', cls: 'nochart', val: fmtMoney(app), unit: 'USD',
-           info: L(['<span class="evh">مبيعات آبل</span>', 'المصدر: App Store Connect', `الفترة: آخر ${RANGE} يومًا`, `${app>0?'عملات مختلفة':'لا عمليات مدفوعة'}`, 'لا تشمل الإعلانات']) }),
+           info: L(['<span class="evh">مبيعات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, `${app>0?'بعملات مختلفة':'ما في عمليات مدفوعة'}`, 'لا تشمل الإعلانات']) }),
     card({ lab: 'مبيعات Google Play', color:'#A3E635', cls: 'nochart', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
     card({ lab: 'مشاكل مفتوحة', color:'#FF5C39', cls: 'focus', val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '',
            delta: `<span class="sevmini"><span class="dot r"></span>${sevCount('high')+sevCount('blocker')} · <span class="dot l"></span>${sevCount('medium')} · <span class="dot c"></span>${sevCount('low')}</span>`,
            act: 'problems',
-           info: L(['<span class="evh">مشاكل مفتوحة</span>', 'الحالة الآن', 'لا تتغيّر مع الفترة', 'اضغط للانتقال إلى قائمة المشاكل']) })
+           info: L(['<span class="evh">مشاكل مفتوحة</span>', 'الحالة الآن', 'ما تتغيّر مع الفترة', 'اضغط تشوف المشاكل']) })
   ].join('');
 
   const kpisEl = document.getElementById('kpis');
@@ -1093,7 +1093,7 @@ function findingCard(f, quiet){
       ${f.kind && f.kind.includes('products') ? productCompare(f.app) : `<p class="detail">${esc(shortText(f.detail))}</p>`}
       <details class="evd"><summary>التفاصيل والمصدر</summary>
         <div class="fulltext">${esc(f.detail)}</div>
-        <div class="rule">${esc(f.kind && f.kind.includes('products') ? 'قارنّا المنتجات على Google Play وApp Store وريفنيو كات: أي منتج لا يوجد على أحد المصادر الثلاثة يُعدّ ناقصًا.' : f.rule)}</div>
+        <div class="rule">${esc(f.kind && f.kind.includes('products') ? 'قارنّا المنتجات بين المتاجر الثلاثة. أي منتج ناقص من متجر واحد يظهر بالأحمر.' : f.rule)}</div>
       </details>
       ${dismissed && note ? `<div class="note">ملاحظتك: ${esc(note)}</div>`:''}
       <div class="row">
@@ -1120,7 +1120,7 @@ function renderProblems(){
   const head = `<div class="ownrow">${Object.entries(byOwner).sort((a,b)=>b[1]-a[1]).map(([o,n])=>
       `<span class="chip">${esc(ownerAr(o))} <b style="margin-inline-start:5px">${n}</b></span>`).join('')}</div>`;
   el.innerHTML = head + (list.length ? list.map(f=>findingCard(f,false)).join('')
-    : '<div class="empty">لا مشاكل مفتوحة. كل التطبيقات نظيفة على القواعد الحالية.</div>');
+    : '<div class="empty">ما في مشاكل مفتوحة الحين.</div>');
   bindCards(el);
   const noted = notedProblems();
   document.getElementById('n-notes').textContent = arCount(noted.length,'بند','بندان','بنود','بندًا');
@@ -1137,7 +1137,7 @@ function renderProblems(){
     return `<div class="pcard solved"><div class="edge"></div><div class="body">
       <div class="hd"><span class="chip ok">انحلت</span><span class="appname">${esc(v.app||'')}</span><span class="chip">${esc(v.package||'')}</span><span class="chip">تُحذف بعد ${days} يوم</span></div>
       <h3>${esc(v.title||id)}</h3></div></div>`;
-  }).join('') : '<div class="empty">لا بنود محلولة بعد. ينتقل البند هنا تلقائيًا عندما يختفي من البيانات، ويُحذف بعد أسبوع.</div>';
+  }).join('') : '<div class="empty">ما في بنود انحلت بعد. أي بند ينحل ينتقل هنا لحاله، وينحذف بعد أسبوع.</div>';
   const ql = quietProblems();
   const qel = document.getElementById('view-quiet');
   qel.innerHTML = ql.length ? ql.map(f=>findingCard(f,true)).join('')
@@ -1416,7 +1416,7 @@ function openApp(id){
 
     <div class="sect"><h4>الحقول لكل لغة</h4>
       <div class="lgrid">${localeGrid(app)}</div>
-      <div class="lnote">ما لا يعطيه المتجر عبر الـAPI لا يُعرض. الأرقام هي الطول مقابل الحد.</div>
+      <div class="lnote">بنعرض بس الحقول اللي منقدر نقراها من المتجر. والرقم جنب كل حقل هو كم حرف مستخدم من الحد المسموح.</div>
     </div>
 
     <div class="sect"><h4>المنتجات</h4>
