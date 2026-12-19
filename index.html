@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=37">
+<link rel="icon" href="assets/icon-512.png?v=38">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=37") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=37") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=38") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=38") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -225,6 +225,23 @@ header.bar .spacer{flex:1}
 .tile .ar{font-size:16px; font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .tile .pkg{font-size:10px; font-weight:500; color:rgba(239,236,230,.38); direction:ltr; text-align:right;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; letter-spacing:.01em}
+.tile .names .en{font:800 15px/1.3 var(--f); color:#fff}
+.tile .names .ar{font:700 11.5px/1.3 var(--f); color:rgba(239,236,230,.55); margin-top:2px}
+.tile .names .pkg{font:600 10.5px/1.3 ui-monospace,monospace; color:rgba(239,236,230,.42); margin-top:3px}
+.mrows{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+.mrow{padding:10px; border-radius:10px; background:rgba(255,255,255,.045)}
+.mrow .ml{font:700 10px/1.2 var(--f); color:rgba(239,236,230,.6)}
+.mrow.play .ml{color:#19D3FF}
+.mrow.apple .ml{color:#A78BFA}
+.mrow .mv{font:800 17px/1.2 var(--f); color:#fff; margin-top:4px; white-space:nowrap}
+.mrow .mv .delta{font-size:10.5px; margin-inline-start:5px}
+.mrow .ms{margin-top:6px; opacity:1}
+.mrow .ms svg{display:block; width:100%; height:40px}
+.mrow .miss{font:800 11px/1.2 var(--f); color:#0B1020; background:#FFD84D; border-radius:7px; padding:5px 8px; display:inline-block; margin-top:8px}
+.tile .foot{display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap}
+.tile .rev{font:800 13px/1 var(--f); color:#fff; display:flex; align-items:baseline; gap:6px}
+.tile .rev .rl{font:700 10px/1 var(--f); color:rgba(239,236,230,.55)}
+.tile .rev b{font-size:15px}
 .tile .badge{
   flex:none; font-size:11px; font-weight:800; padding:5px 9px; border-radius:8px;
   background:rgba(239,236,230,.08); color:rgba(239,236,230,.85);
@@ -456,7 +473,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=37" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=38" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -465,14 +482,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v37 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v38 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=37" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=38" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -895,6 +912,7 @@ function renderApps(){
     const rev  = windowSum(app.admob?.daily,'amount',RANGE);
     const tInst = trendOf(app.play?.installs?.daily,'installs');
     const tRev  = trendOf(app.admob?.daily,'amount');
+    const tU    = trendOf(app.apple?.sales?.daily,'units');
     const cnt = (app.findings||[]).filter(f=>f.layer!=='quiet' && !isDismissed(f)).length;
     let surge = '';
     if(tRev.pct!==null && tRev.pct>=50 && tRev.prev>=1) surge = '<div class="badge c">▲ صعود</div>';
@@ -910,26 +928,30 @@ function renderApps(){
     return `<article class="tile ${topRev.has(app.id)?'big':''}" data-app="${esc(app.id)}" style="--edge:${edge}">
       <div class="top">
         <div class="names">
-          <div class="en">${esc(app.name)}</div>
-          <div class="ar">${esc(app.name_ar || app.id)}</div>
+          <div class="en">${esc(app.name_ar || app.name)}</div>
+          <div class="ar">${esc(app.name)}</div>
           <div class="pkg">${esc(app.package)}</div>
         </div>
         ${cnt?`<div class="badge r" title="مشاكل مفتوحة">${cnt}</div>`:''}
         ${surge}
       </div>
-      <div class="charts">
-        <div class="ch">
-          <div class="cap"><span>تثبيتات بلاي</span><b>${hasInst?fmtN(inst):'غير موجود'}</b></div>
-          ${hasInst?sparkline(series(app.play?.installs?.daily,'installs',RANGE),{w:150,h:34,color:'#19D3FF'}):''}
+      <div class="mrows">
+        <div class="mrow play">
+          <div class="ml">تثبيتات Google Play</div>
+          ${hasInst?`<div class="mv">${fmtN(inst)} ${deltaHtml(tInst)}</div>
+            <div class="ms">${sparkline(series(app.play?.installs?.daily,'installs',RANGE),{w:220,h:40,color:'#19D3FF',fluid:true})}</div>`
+          :'<div class="miss">غير موجود</div>'}
         </div>
-        <div class="ch">
-          <div class="cap"><span>تحميلات آبل</span><b>${appleUnitsApp?fmtN(appleUnitsApp):'غير موجود'}</b></div>
-          ${appleUnitsApp?sparkline(series(app.apple?.sales?.daily,'units',RANGE),{w:150,h:34,color:'rgba(25,211,255,.55)'}):''}
+        <div class="mrow apple">
+          <div class="ml">تحميلات آبل</div>
+          ${appleUnitsApp?`<div class="mv">${fmtN(appleUnitsApp)} ${deltaHtml(tU)}</div>
+            <div class="ms">${sparkline(series(app.apple?.sales?.daily,'units',RANGE),{w:220,h:40,color:'#A78BFA',fluid:true})}</div>`
+          :'<div class="miss">غير موجود</div>'}
         </div>
       </div>
       <div class="foot">
+        <div class="rev"><span class="rl">إعلانات</span><b>${fmtMoney(rev)}</b>${deltaHtml(tRev)}</div>
         ${playChip}${appleChip}
-        ${hasInst?deltaHtml(tInst)+'<span style="font-size:10.5px;color:rgba(239,236,230,.4)">تثبيت</span>':'<span class="chip">تثبيتات بلاي غير متاحة</span>'}
       </div>
     </article>`;
   }).join('');
