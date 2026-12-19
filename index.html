@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=44">
+<link rel="icon" href="assets/icon-512.png?v=45">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=44") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=44") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=45") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=45") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -185,10 +185,10 @@ header.bar .spacer{flex:1}
 .kpi:first-child .val span{color:rgba(239,236,230,.55)}
 .kpi:last-child{background:var(--ink); color:var(--paper); border-color:var(--ink)}
 .kpi:last-child .lab,.kpi:last-child .sub{color:rgba(239,236,230,.6)}
-.tile.big{grid-column:span 2}
-.tile.big .ar{font-size:21px; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-.tile.big .charts{grid-template-columns:1.4fr 1fr; gap:18px}
-@media (max-width:760px){ .tile.big{grid-column:span 1} }
+
+
+
+
 .hero .line{
   margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;
   font-size:12.5px; font-weight:600; color:rgba(11,16,32,.66);
@@ -221,9 +221,13 @@ header.bar .spacer{flex:1}
 .search input:focus{outline:none}
 
 /* ---------- app grid ---------- */
-.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(360px,1fr)); gap:20px}
+.grid{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; align-items:stretch}
+@media (max-width:1180px){ .grid{grid-template-columns:repeat(3,1fr)} }
+@media (max-width:880px){ .grid{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:620px){ .grid{grid-template-columns:1fr} }
 .tile{
   position:relative; padding:20px 20px 16px; border-radius:var(--r); cursor:pointer;
+  height:286px; overflow:hidden; display:flex; flex-direction:column;
   background:linear-gradient(0deg, var(--ink-2), var(--ink-2));
   border:1px solid var(--ink-line); box-shadow:var(--shadow);
   transition:transform .16s ease, border-color .16s ease;
@@ -240,10 +244,10 @@ header.bar .spacer{flex:1}
 .tile .ar{font-size:16px; font-weight:700; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .tile .pkg{font-size:10px; font-weight:500; color:rgba(239,236,230,.38); direction:ltr; text-align:right;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; letter-spacing:.01em}
-.tile .names .en{font:800 15px/1.3 var(--f); color:#fff}
-.tile .names .ar{font:700 11.5px/1.3 var(--f); color:rgba(239,236,230,.55); margin-top:2px}
-.tile .names .pkg{font:600 10.5px/1.3 ui-monospace,monospace; color:rgba(239,236,230,.42); margin-top:3px}
-.mrows{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+.tile .names .en{font:800 15px/1.3 var(--f); color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tile .names .ar{font:700 11.5px/1.3 var(--f); color:rgba(239,236,230,.55); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tile .names .pkg{font:600 10.5px/1.3 ui-monospace,monospace; color:rgba(239,236,230,.42); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mrows{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; min-height:0}
 .mrow{padding:10px; border-radius:10px; background:rgba(255,255,255,.045)}
 .mrow .ml{font:700 10px/1.2 var(--f); color:rgba(239,236,230,.6)}
 .mrow.play .ml{color:#19D3FF}
@@ -253,7 +257,7 @@ header.bar .spacer{flex:1}
 .mrow .ms{margin-top:6px; opacity:1}
 .mrow .ms svg{display:block; width:100%; height:40px}
 .mrow .miss{font:800 11px/1.2 var(--f); color:#0B1020; background:#FFD84D; border-radius:7px; padding:5px 8px; display:inline-block; margin-top:8px}
-.tile .foot{display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap}
+.tile .foot{display:flex; align-items:center; gap:8px; margin-top:auto; padding-top:10px; flex-wrap:nowrap; overflow:hidden}
 .tile .rev{font:800 13px/1 var(--f); color:#fff; display:flex; align-items:baseline; gap:6px}
 .tile .rev .rl{font:700 10px/1 var(--f); color:rgba(239,236,230,.55)}
 .tile .rev b{font-size:15px}
@@ -495,7 +499,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=44" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=45" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -504,14 +508,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v44 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v45 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=44" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=45" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -941,7 +945,7 @@ function renderApps(){
           ? `<span class="chip ok">أبل مباشر</span>`
           : `<span class="chip warn">آبل · ${esc(appleStateAr(app.apple.state))}</span>`)
       : `<span class="chip">أبل غير موجود</span>`;
-    return `<article class="tile ${topRev.has(app.id)?'big':''}" data-app="${esc(app.id)}" style="--edge:${edge}">
+    return `<article class="tile" data-app="${esc(app.id)}" style="--edge:${edge}">
       <div class="top">
         <div class="names">
           <div class="en">${esc(app.name_ar || app.name)}</div>
