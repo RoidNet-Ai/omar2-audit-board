@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=62">
+<link rel="icon" href="assets/icon-512.png?v=63">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=62") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=62") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=63") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=63") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -537,15 +537,16 @@ footer .spacer{flex:1}
   .bar .brand img{height:26px}
   .bar .brand .t{font-size:13px; line-height:1.1}
   .bar .brand .t small{display:none}
-  .bar .pill.dec, .bar #hdr-period, .bar .rangesel, .bar #hdr-live{display:none}
+  .bar .pill.dec, .bar .p-period, .bar .rangesel, .bar #hdr-live{display:none}
   .bar #hdr-date{font-size:11px}
   .mfbtn{display:inline-block; background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.22);
     border-radius:999px; padding:6px 12px; font:700 12px/1 var(--f); cursor:pointer}
   body.mf .bar{flex-wrap:wrap}
-  body.mf .bar .pill.dec, body.mf .bar #hdr-period, body.mf .bar .rangesel, body.mf .bar #hdr-live{display:inline-flex}
+  body.mf .bar .pill.dec, body.mf .bar .p-period, body.mf .bar .rangesel, body.mf .bar #hdr-live{display:inline-flex}
   body.mf .bar .rangesel{width:100%}
-  .hero .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:8px!important; grid-auto-rows:auto!important}
-  .hero .kpis .kpi{min-height:0!important; padding:10px 10px 8px!important; border-radius:12px}
+  .hero .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:8px!important; grid-auto-rows:1fr!important}
+  .hero .kpis .kpi{min-height:0!important; height:100%!important; padding:10px 10px 8px!important; border-radius:12px}
+  .hero .kpis .kpi.focus{grid-column:auto!important}
   .hero .kpis .kpi .lab{font-size:10.5px!important; gap:5px}
   .hero .kpis .valrow{flex-wrap:nowrap; gap:5px; margin-top:4px; overflow:hidden}
   .hero .kpis .val{font-size:16px!important}
@@ -566,7 +567,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=62" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=63" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -575,20 +576,20 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v62 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v63 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=62" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=63" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
     <a class="pill dec" href="https://github.com/RoidNet-Ai/omar2-audit/issues?q=is%3Aissue+label%3A%D9%82%D8%B1%D8%A7%D8%B1-%D8%B9%D9%85%D8%B1" target="_blank" rel="noopener">قراراتي ↗</a>
     <span class="pill">آخر قراءة <b id="hdr-date">—</b></span>
-    <span class="pill">الفترة <b id="hdr-period">—</b></span>
+    <span class="pill p-period">الفترة <b id="hdr-period">—</b></span>
     <span class="pill" id="hdr-live"></span>
     <span class="rangesel" id="rangesel"></span>
     <button class="mfbtn" id="mfbtn" type="button">الفلاتر</button>
