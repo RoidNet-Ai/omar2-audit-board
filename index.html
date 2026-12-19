@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=21">
+<link rel="icon" href="assets/icon-512.png?v=22">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=21") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=21") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=22") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=22") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -407,7 +407,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=21" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=22" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -416,14 +416,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v21 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v22 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=21" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=22" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -697,7 +697,7 @@ function renderChrome(){
            spark: sparkline(sumSeries('apple','proceeds').map(r=>r.proceeds),{w:150,h:44,color:'#0B1020',fluid:true}),
            info: `App Store Connect، بعد عمولة أبل · آخر ${RANGE} يومًا · ${fmtN(appleUnits)} نسخة · ${app>0?'عملات مختلفة':'لا عمليات مدفوعة'} · لا تشمل الإعلانات` }),
     card({ lab: 'مبيعات Google Play', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
-    card({ lab: 'مشاكل مفتوحة', val: String(probs.length), unit: 'بند', cls: 'act', act: 'problems',
+    card({ lab: 'مشاكل مفتوحة', val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '', cls: 'act', act: 'problems',
            info: `الحالة الآن، لا تتغيّر مع الفترة · خطر ${sevCount('high')+sevCount('blocker')} · متوسط ${sevCount('medium')} · منخفض ${sevCount('low')}` })
   ].join('');
 
@@ -856,7 +856,7 @@ function renderApps(){
           <div class="ar">${esc(app.name_ar || app.id)}</div>
           <div class="pkg">${esc(app.package)}</div>
         </div>
-        ${cnt?`<div class="badge r">${arCount(cnt,'مشكلة','مشكلتان','مشاكل','مشكلة')}</div>`:''}
+        ${cnt?`<div class="badge r">${cnt===1?'مشكلة واحدة':arCount(cnt,'مشكلة','مشكلتان','مشاكل','مشكلة')}</div>`:''}
         ${surge}
       </div>
       <div class="charts">
