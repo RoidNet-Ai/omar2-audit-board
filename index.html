@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=45">
+<link rel="icon" href="assets/icon-512.png?v=46">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=45") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=45") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=46") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=46") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -97,8 +97,8 @@ header.bar .spacer{flex:1}
   margin:26px -18px 0; padding:34px 18px 30px; background:var(--paper); color:var(--ink);
   border-bottom:1px solid var(--paper-line);
 }
-.hero .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:stretch}
-.hero .kpis .kpi{background:var(--paper); color:var(--ink); display:flex; flex-direction:column; min-height:150px}
+.hero .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; align-items:stretch; grid-auto-rows:1fr}
+.hero .kpis .kpi{background:var(--paper); color:var(--ink); display:flex; flex-direction:column; min-height:158px; height:100%}
 .hero .kpis .kpi .lab{display:flex; align-items:center; gap:7px; font:700 11.5px/1.2 var(--f); color:rgba(11,16,32,.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .hero .kpis .kdot{width:9px; height:9px; border-radius:3px; background:var(--k); flex:0 0 auto}
 .hero .kpis .kpi::after{content:""; position:absolute; inset-inline:0; top:0; height:3px; background:var(--k); border-radius:var(--r) var(--r) 0 0; opacity:.9}
@@ -106,9 +106,9 @@ header.bar .spacer{flex:1}
 .hero .kpis .val{font:800 clamp(19px,1.5vw,25px)/1.1 var(--f); color:var(--ink); white-space:nowrap}
 .hero .kpis .val .u{font:700 10.5px/1 var(--f); color:rgba(11,16,32,.45); margin-inline-start:4px}
 .hero .kpis .dv .delta{font-size:11px}
-.hero .kpis .spark{margin-top:auto; padding-top:10px}
+.hero .kpis .spark{margin-top:auto; padding-top:10px; height:54px; display:flex; align-items:flex-end}
 .hero .kpis .spark svg{width:100%; height:44px; display:block}
-.hero .kpis .kpi.nochart{min-height:104px}
+
 .hero .kpis .kpi.focus{background:rgba(255,92,57,.06); border:1px solid rgba(255,92,57,.35)}
 .hero .kpis .kpi.focus .val{color:#B4471E}
 .hero .kpis .kpi.focus .val{font-size:clamp(21px,1.7vw,27px)}
@@ -499,7 +499,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=45" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=46" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -508,14 +508,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v45 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v46 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=45" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=46" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -807,7 +807,7 @@ function renderChrome(){
   const card = (o) => `<div class="kpi ${o.cls||''}" style="--k:${o.color||'#19D3FF'}" ${o.act?`data-act="${o.act}" role="button" tabindex="0"`:''}>
       <div class="lab"><span class="kdot"></span>${o.lab}</div>
       <div class="valrow"><span class="val">${o.val}${o.unit?`<span class="u">${o.unit}</span>`:''}</span>${o.delta?`<span class="dv">${o.delta}</span>`:''}</div>
-      <div class="spark">${o.spark||''}</div>
+      <div class="spark">${o.spark||'<svg width="100%" height="44" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="42" x2="200" y2="42" stroke="rgba(11,16,32,.12)" stroke-width="1.5"/></svg>'}</div>
       <button class="infobtn" data-info aria-label="المصدر">i</button>
       <div class="ev" hidden>${o.info}</div>
     </div>`;
