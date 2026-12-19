@@ -544,7 +544,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v84 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v85 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -1789,8 +1789,9 @@ function renderCompliance(){
   const el = document.getElementById('compcard'); if(!el) return;
   const C = DATA && DATA.compliance;
   if(!C){ el.innerHTML = ''; return; }
-  const missing = C.policy_missing || [];
-  const names = missing.map(pkg => {
+  const SP = (DATA.store_pages && DATA.store_pages.status) ? DATA.store_pages.status : null;
+  const missing = SP ? (DATA.apps || []).filter(a => a.package && SP[a.package] === 404).map(a => a.package) : null;
+  const names = (missing || []).map(pkg => {
     const a = (DATA.apps || []).find(x => x.package === pkg);
     return (a && (a.name_ar || a.name)) ? (a.name_ar || a.name) + ' — ' + pkg : pkg;
   });
@@ -1813,7 +1814,8 @@ function renderCompliance(){
         : tile('stability', '?', '—', 'ما انقرأ', 'warn')}
       ${C.apps_checked ? tile('policy', C.policy_ok === C.apps_checked ? '✓' : '!', C.policy_ok + '/' + C.apps_checked, 'سياسة', C.policy_ok === C.apps_checked ? 'ok' : 'warn')
                        : tile('policy', '?', '—', 'ما انقرأ', 'warn')}
-      ${missing.length ? tile('page', '!', String(missing.length), 'صفحة 404', 'bad') : tile('page', '✓', '0', 'صفحة 404', 'ok')}
+      ${missing === null ? tile('page', '?', '—', 'صفحة 404', 'warn')
+        : (missing.length ? tile('page', '!', String(missing.length), 'صفحة 404', 'bad') : tile('page', '✓', '0', 'صفحة 404', 'ok'))}
       ${tile('unv', '?', String(unv.length), 'ما انفحص', unv.length ? 'warn' : 'ok')}
       ${(()=>{const V=DATA.verify; if(!V) return tile('verify','?','—','فحص الأرقام','warn');
         const s2=V.summary||{}; const bad=(s2.mismatch||0)+(s2.unverifiable||0);
@@ -1839,7 +1841,7 @@ function renderCompliance(){
         <div class="kv">${(C.policies || []).map(p => `<div class="kvr"><span class="k">${p.apps} تطبيق</span><span class="v"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a></span></div>`).join('')}</div>
         ${names.length ? `<div class="lnote">تطبيقات صفحة متجرها 404 (لازم تتراجع من حساب جوجل بلاي):</div><div class="kv">${names.map(n => `<div class="kvr"><span class="v mono">${esc(n)}</span></div>`).join('')}</div>` : ''}`);
     } else if(kind === 'page'){
-      openDetail('صفحة المتجر 404', `<div class="lnote">${missing.length} تطبيق صفحته على جوجل بلاي بترجّع 404 بسبع مناطق، بينما حساب جوجل بلاي عندنا بيقول إن الإصدار منشور. لازم يتشاف إذا في إشعار مخالفة أو إيقاف.</div>
+      openDetail('صفحة المتجر 404', `<div class="lnote">${missing === null ? 'ما انفحصت صفحات المتجر بعد.' : missing.length + ' تطبيق صفحته على جوجل بلاي بترجّع 404 وقت الفحص (' + esc((DATA.store_pages||{}).checked_at || '') + ')، بينما حساب جوجل بلاي عندنا بيقول إن الإصدار موجود. يعني التطبيق مو ظاهر للناس — إما انشال أو انوقف، وإما إعداد بلد/توزيع بيمنعه.'}</div>
         <div class="kv">${names.map(n => `<div class="kvr"><span class="v mono">${esc(n)}</span></div>`).join('')}</div>`);
     } else {
       openDetail('حقول ما انفحصت', `<div class="lnote">هذي الحقول بتحتاج دخول على حساب جوجل بلاي أو صلاحية ما عندنا، فما بنعرضها كصفر ولا كسليمة.</div>
