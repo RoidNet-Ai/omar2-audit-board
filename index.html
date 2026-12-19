@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=57">
+<link rel="icon" href="assets/icon-512.png?v=58">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=57") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=57") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=58") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=58") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -503,7 +503,11 @@ footer .spacer{flex:1}
 .chip.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
 .ownbar{margin:0 0 10px;font:600 12.5px/1.6 var(--f);color:rgba(239,236,230,.7)}
 .ownbar .lnk{color:#7DD3FC;text-decoration:underline;cursor:pointer}
-.revhead{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:0 0 10px}
+.revhead{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 0 10px}
+.revkpi{background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:14px 16px; min-width:0; text-align:start}
+.revkl{font:700 12px/1.4 var(--f); color:rgba(239,236,230,.6); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.revkv{font:800 26px/1.25 var(--f); margin-top:6px; white-space:nowrap; direction:ltr; text-align:start}
+.revku{font:700 12px/1 var(--f); color:rgba(239,236,230,.55); margin-inline-start:6px}
 .revnote{font:600 12px/1.6 var(--f); color:rgba(239,236,230,.55); margin:0 0 14px}
 .revcard{margin-bottom:10px}
 .revcard details{margin-top:8px}
@@ -522,7 +526,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=57" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=58" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -531,14 +535,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v57 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v58 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=57" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=58" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -1573,8 +1577,10 @@ function renderReviews(){
   const t = R.totals;
   if(n) n.textContent = t.unanswered ? arCount(t.unanswered, 'واحد بلا رد', 'اتنين بلا رد', 'بلا رد', 'بلا رد') : '';
   const since = new Date(R.generated_at).toLocaleDateString('en-GB', {day:'2-digit', month:'short'});
-  const card = (lab, val, unit, color) => `<div class="kpi"><div class="kl">${lab}</div>
-    <div class="kv" style="color:${color}">${val}<span class="ku">${unit}</span></div></div>`;
+  const card = (lab, val, unit, color) => `<div class="revkpi">
+      <div class="revkl">${lab}</div>
+      <div class="revkv" style="color:${color}">${val}${unit ? `<span class="revku">${unit}</span>` : ''}</div>
+    </div>`;
   const head = `<div class="revhead">
       ${card('تقييمات جديدة', t.reviews, 'تقييم', '#fff')}
       ${card('بلا رد', t.unanswered, 'تقييم', t.unanswered ? '#FF5C39' : '#A3E635')}
