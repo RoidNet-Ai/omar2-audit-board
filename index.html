@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=14">
+<link rel="icon" href="assets/icon-512.png?v=15">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=14") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=14") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=15") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=15") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -349,7 +349,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=14" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=15" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -358,14 +358,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v14 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v15 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=14" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=15" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -499,7 +499,7 @@ function sparkline(values, {w=120,h=34,color='#19D3FF',fill=true,min=null,fluid=
     <circle cx="${x(v.length-1).toFixed(1)}" cy="${y(v[v.length-1]).toFixed(1)}" r="2.6" fill="${color}"/>
   </svg>`;
 }
-function bars(values,{w=92,h=34,color='#19D3FF'}={}){
+function bars(values,{w=92,h=34,color='#19D3FF',fluid=false}={}){
   const v = values.length?values:[0];
   const hi = Math.max(...v,1e-9);
   const bw = w/v.length;
@@ -1121,7 +1121,12 @@ function showBoard(){
 async function unlockWithKey(K){
   const pack = await loadPack();
   DATA = await decryptWithRaw(K, pack);
-  showBoard();
+  try{ showBoard(); }
+  catch(e){
+    // the data arrived; only the drawing failed. Never show a JS error name.
+    document.getElementById('err').textContent = 'حُمّلت البيانات لكن تعذّر عرض اللوحة. حدّث الصفحة.';
+    throw new Error('render');
+  }
 }
 async function unlockWithPass(rawPass){
   const pass = normalizePass(rawPass);
@@ -1158,7 +1163,7 @@ document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter
       await unlockWithKey(K);
       return;
     }catch(e){
-      document.getElementById('err').textContent = 'الرابط لا يطابق بيانات اللوحة.';
+      if(!(e && e.message === 'render')) document.getElementById('err').textContent = 'الرابط لا يطابق بيانات اللوحة.';
     }
   }
   // 2) remembered key on this device
