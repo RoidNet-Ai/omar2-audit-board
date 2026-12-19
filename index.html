@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=16">
+<link rel="icon" href="assets/icon-512.png?v=19">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=16") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=16") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=19") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=19") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -95,7 +95,14 @@ header.bar .spacer{flex:1}
   margin:26px -18px 0; padding:34px 18px 30px; background:var(--paper); color:var(--ink);
   border-bottom:1px solid var(--paper-line);
 }
-.hero .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+.hero .kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
+.kpi .infobtn{position:absolute; inset-inline-start:14px; bottom:10px; width:20px; height:20px; border-radius:50%;
+  border:1px solid rgba(11,16,32,.18); background:transparent; color:rgba(11,16,32,.55); font:700 11px/1 var(--f);
+  cursor:pointer; padding:0}
+.kpi .ev{position:relative; z-index:2; font:600 10.5px/1.45 var(--f); color:rgba(11,16,32,.62);
+  background:rgba(11,16,32,.05); border-radius:8px; padding:6px 8px; margin:8px 0 4px}
+.kpi.act{cursor:pointer}
+.kpi.act:hover{transform:translateY(-1px)}
 .kpi .notperiod{font:600 10.5px/1 var(--f); color:var(--mute); margin:6px 0 10px; letter-spacing:.2px}
 .sumline{margin:12px 0 0; font:700 12px/1.5 var(--f); color:rgba(11,16,32,.66); display:flex; gap:8px; flex-wrap:wrap; align-items:baseline}
 .sumline b{color:var(--ink); font-weight:800}
@@ -106,6 +113,8 @@ header.bar .spacer{flex:1}
 .ads .ph{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:12px}
 .ads h2{font:800 15px/1.2 var(--f); color:var(--ink); margin:0}
 .ads .pnote{font:600 11px/1.4 var(--f); color:var(--mute)}
+.ads details.evd summary{font:700 11px/1 var(--f); color:var(--mute); cursor:pointer}
+.ads details.evd .fulltext{font:600 11px/1.6 var(--f); color:var(--mute); margin-top:4px}
 .ads .split{display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:center}
 .ads .side .l{font:700 12px/1 var(--f); color:var(--mute); margin-bottom:6px}
 .ads .side .v{font:800 22px/1 var(--f); color:var(--ink); letter-spacing:-.4px}
@@ -246,6 +255,32 @@ header.bar .spacer{flex:1}
 .pcard .chip{background:rgba(11,16,32,.06); color:rgba(11,16,32,.68)}
 .pcard .chip.ok{background:rgba(15,138,95,.14); color:#0B6B4A; font-weight:700}
 .pcard .chip.wait{background:rgba(217,119,6,.16); color:#8A4B00; font-weight:700}
+.lgrid{display:flex; flex-direction:column; gap:8px}
+.lgrid .gtitle{font:800 11px/1 var(--f); color:rgba(11,16,32,.55); margin-top:6px}
+.lrow{display:grid; grid-template-columns:64px repeat(5,1fr); gap:6px; align-items:stretch}
+.lrow .lname{font:700 11px/1 var(--f); color:rgba(11,16,32,.6); display:flex; align-items:center}
+.lgrid .f{border-radius:8px; padding:7px 8px; display:flex; flex-direction:column; gap:3px; justify-content:center}
+.lgrid .f .fk{font:700 9.5px/1 var(--f); color:rgba(11,16,32,.5)}
+.lgrid .f .fv{font:800 12px/1 var(--f); color:var(--ink)}
+.lgrid .f.ok{background:rgba(15,138,95,.12)} .lgrid .f.ok .fv{color:#0B6B4A}
+.lgrid .f.bad{background:rgba(224,103,47,.14)} .lgrid .f.bad .fv{color:#B4471E}
+.lgrid .f.neu{background:rgba(11,16,32,.05)}
+.lnote{font:600 10px/1.5 var(--f); color:rgba(11,16,32,.45); margin-top:8px}
+@media (max-width:680px){
+  .lrow{grid-template-columns:56px 1fr 1fr}
+}
+.tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.tile{border-radius:10px; padding:10px 8px; background:rgba(11,16,32,.045); text-align:center}
+.tile .k{font:700 10px/1.3 var(--f); color:rgba(11,16,32,.55)}
+.tile .v{font:800 16px/1.2 var(--f); color:var(--ink); margin-top:4px}
+.tile .m{font:800 12px/1 var(--f); margin-top:4px}
+.tile.ok{background:rgba(15,138,95,.13)} .tile.ok .m{color:#0B6B4A}
+.tile.bad{background:rgba(224,103,47,.15)} .tile.bad .m{color:#B4471E}
+@media (max-width:680px){ .tiles{grid-template-columns:repeat(2,1fr)} }
+.pcard details.evd{margin-top:8px}
+.pcard details.evd summary{font:700 11px/1 var(--f); color:rgba(11,16,32,.5); cursor:pointer; padding:4px 0}
+.pcard details.evd .fulltext{font:600 11.5px/1.6 var(--f); color:rgba(11,16,32,.7); margin:6px 0}
+.pcard details.evd .rule{font:600 11px/1.5 var(--f); color:rgba(11,16,32,.5); border-top:1px dashed rgba(11,16,32,.12); padding-top:6px}
 .pcard .hint{flex-basis:100%; font:600 11px/1.5 var(--f); color:rgba(11,16,32,.5); margin-top:2px}
 .pcard .chip.bad{background:rgba(255,92,57,.16); color:#B8361B}
 .pcard .chip.warn{background:rgba(255,216,77,.28); color:#7A5A00}
@@ -336,12 +371,16 @@ footer .spacer{flex:1}
 .btn.ghost:hover{border-color:var(--paper); color:var(--paper)}
 
 @media (max-width:1080px){
+  .hero .kpis{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:820px){
   .hero .kpis{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:680px){
   .wrap{padding:0 12px 60px}
   header.bar, .hero{margin-inline:-12px; padding-inline:12px}
   .hero .kpis{grid-template-columns:1fr 1fr; gap:10px}
+  .kpi:last-child{grid-column:span 2}
   .kpi .val{font-size:26px}
   .grid{grid-template-columns:1fr}
   .statrow{grid-template-columns:1fr 1fr}
@@ -353,7 +392,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=16" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=19" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -362,14 +401,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v16 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v19 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=16" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=19" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -381,8 +420,7 @@ footer .spacer{flex:1}
 
   <section class="hero">
     <div class="kpis" id="kpis"></div>
-    <div class="sumline" id="moneysum"></div>
-    <div class="line" id="hero-line"></div>
+    <div class="line" id="hero-line" hidden></div>
     <div class="ads" id="adsplit"></div>
     <div class="pulse" id="pulse"></div>
   </section>
@@ -573,6 +611,7 @@ function renderChrome(){
     RANGE = +b.dataset.range; renderAll();
   }));
 
+  const lastPlay = (()=>{ let m=''; for(const a of DATA.apps) for(const r of (a.play?.installs?.daily||[])) if(r.date>m) m=r.date; return m; })();
   const inst = DATA.apps.reduce((a,x)=>a+windowSum(x.play?.installs?.daily,'installs',RANGE),0);
   const adm  = DATA.apps.reduce((a,x)=>a+windowSum(x.admob?.daily,'amount',RANGE),0);
   const app  = DATA.apps.reduce((a,x)=>a+windowSum(x.apple?.sales?.daily,'proceeds',RANGE),0);
@@ -598,36 +637,58 @@ function renderChrome(){
     ? `أندرويد ${fmtMoney(adSplit.Android||0)} · iOS ${fmtMoney(adSplit.iOS||0)}`
     : 'التقسيم حسب المنصة غير متاح لهذه الفترة';
 
-  document.getElementById('kpis').innerHTML = `
-    <div class="kpi">
-      <div class="lab">${inst>0?'التثبيتات':'تنزيلات أبل'} · ${RANGE} يومًا</div>
-      <div class="val">${fmtN(inst>0?inst:appleUnits)}<span>${inst>0?'تثبيت':'تنزيل'}</span></div>
-      <div class="sub">${deltaHtml(trendOf(flatten(instSeries,'installs'),'installs'))} مقابل الأسبوع السابق · ${inst>0?'Google Play':'App Store Connect'}</div>
-      <div class="spark">${sparkline((inst>0?instSeries.map(r=>r.installs):sumSeries('apple','units').map(r=>r.units)),{w:150,h:44,color:'#19D3FF',fluid:true})}</div>
-    </div>
-    <div class="kpi">
-      <div class="lab">إيراد AdMob · إعلانات · ${RANGE} يومًا</div>
-      <div class="val">${fmtMoney(adm)}<span>USD</span></div>
-      <div class="sub">${deltaHtml(trendOf(flatten(admSeries,'amount'),'amount'))} مقابل الأسبوع السابق · AdMob API، USD<br>
-        <span class="mini">${adSplitLine()}</span></div>
-      <div class="spark">${sparkline(admSeries.map(r=>r.amount),{w:150,h:44,color:'#0B1020',fluid:true})}</div>
-    </div>
-    <div class="kpi">
-      <div class="lab">إيراد آبل · مبيعات App Store · ${RANGE} يومًا</div>
-      <div class="val">${fmtMoney(app)}<span>USD</span></div>
-      <div class="sub">App Store Connect، بعد عمولة أبل · ${fmtN(appleUnits)} نسخة · عملات مختلفة<br><b style="color:#B4471E">لا تشمل الإعلانات</b></div>
-      <div class="spark">${sparkline(sumSeries('apple','proceeds').map(r=>r.proceeds),{w:150,h:44,color:'#0B1020',fluid:true})}</div>
-    </div>
-    <div class="kpi">
-      <div class="lab">مشاكل مفتوحة · الحالة الآن</div>
-      <div class="val">${probs.length}<span>بند</span></div>
-      <div class="sub">
-        <span class="dot r"></span> ${sevCount('high')+sevCount('blocker')} خطر
-        &nbsp;·&nbsp; <span class="dot l"></span> ${sevCount('medium')} متوسط
-        &nbsp;·&nbsp; <span class="dot c"></span> ${sevCount('low')} منخفض
-      </div>
-      <div class="notperiod">لا تتغيّر مع الفترة</div>
+  const playSales = DATA.play_sales || null;
+  const playVal = (() => {
+    if(!playSales) return { txt: 'غير متاح', unit: '', info: 'لا تقرير مبيعات من Google Play لهذه الفترة.' };
+    if(playSales.unavailable) return { txt: 'غير متاح', unit: '', info: playSales.reason || 'التقرير غير متاح.' };
+    const t = playSales.totals || {};
+    const keys = Object.keys(t);
+    if(!keys.length) return { txt: '$0.00', unit: 'USD', info: `Google Play، تقرير المبيعات · آخر ${RANGE} يومًا · لا صفوف دفع في التقرير.` };
+    const win = playSales.window ? playSales.window[0]+' → '+playSales.window[1] : 'آخر '+RANGE+' يومًا';
+    const money = keys.map(k=>`${k} ${t[k].toLocaleString('en-US',{maximumFractionDigits:2})}`).join(' · ');
+    if(keys.length === 1) return { txt: t[keys[0]].toLocaleString('en-US',{maximumFractionDigits:2}), unit: keys[0],
+      info: `Google Play، تقرير المبيعات · ${keys[0]} · ${win} · ${playSales.rows||0} عملية` };
+    return { txt: String(playSales.rows||0), unit: 'عملية',
+      info: `Google Play، تقرير المبيعات · ${win} · ${money} · بلا تحويل بين العملات` };
+  })();
+
+  const card = (o) => `<div class="kpi ${o.cls||''}" ${o.act?`data-act="${o.act}" role="button" tabindex="0"`:''}>
+      <div class="lab">${o.lab}</div>
+      <div class="val">${o.val}${o.unit?`<span>${o.unit}</span>`:''}</div>
+      ${o.delta?`<div class="sub">${o.delta}</div>`:''}
+      ${o.spark?`<div class="spark">${o.spark}</div>`:''}
+      <button class="infobtn" data-info aria-label="المصدر">i</button>
+      <div class="ev" hidden>${o.info}</div>
     </div>`;
+
+  document.getElementById('kpis').innerHTML = [
+    card({ lab: inst>0?'التثبيتات':'تنزيلات آبل', val: fmtN(inst>0?inst:appleUnits), unit: inst>0?'تثبيت':'تنزيل',
+           delta: deltaHtml(trendOf(flatten(instSeries,'installs'),'installs')),
+           spark: sparkline((inst>0?instSeries.map(r=>r.installs):sumSeries('apple','units').map(r=>r.units)),{w:150,h:44,color:'#19D3FF',fluid:true}),
+           info: `Google Play، تقارير التثبيت · آخر ${RANGE} يومًا · آخر يوم بيانات ${lastPlay||'-'}` }),
+    card({ lab: 'إيراد AdMob', val: fmtMoney(adm), unit: 'USD',
+           delta: deltaHtml(trendOf(flatten(admSeries,'amount'),'amount')),
+           spark: sparkline(admSeries.map(r=>r.amount),{w:150,h:44,color:'#0B1020',fluid:true}),
+           info: `AdMob API · USD · آخر ${RANGE} يومًا · أندرويد ${fmtMoney((adSplit&&adSplit.Android)||0)} + iOS ${fmtMoney((adSplit&&adSplit.iOS)||0)}` }),
+    card({ lab: 'مبيعات آبل', val: fmtMoney(app), unit: 'USD',
+           spark: sparkline(sumSeries('apple','proceeds').map(r=>r.proceeds),{w:150,h:44,color:'#0B1020',fluid:true}),
+           info: `App Store Connect، بعد عمولة أبل · آخر ${RANGE} يومًا · ${fmtN(appleUnits)} نسخة · ${app>0?'عملات مختلفة':'لا عمليات مدفوعة'} · لا تشمل الإعلانات` }),
+    card({ lab: 'مبيعات Google Play', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
+    card({ lab: 'مشاكل مفتوحة', val: String(probs.length), unit: 'بند', cls: 'act', act: 'problems',
+           info: `الحالة الآن، لا تتغيّر مع الفترة · خطر ${sevCount('high')+sevCount('blocker')} · متوسط ${sevCount('medium')} · منخفض ${sevCount('low')}` })
+  ].join('');
+
+  const kpisEl = document.getElementById('kpis');
+  kpisEl.querySelectorAll('[data-info]').forEach(b=>b.addEventListener('click', e=>{
+    e.stopPropagation();
+    const ev = b.parentElement.querySelector('.ev');
+    ev.hidden = !ev.hidden;
+  }));
+  kpisEl.querySelectorAll('[data-act="problems"]').forEach(el=>{
+    const go = ()=>{ TAB='problems'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); };
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+  });
 
   const lastOf = (getter) => { let m=''; for(const a of DATA.apps){ for(const r of (getter(a)||[])) if(r.date>m) m=r.date; } return m; };
   const fPlay = lastOf(a=>a.play?.installs?.daily);
@@ -662,7 +723,9 @@ function renderChrome(){
     host.innerHTML = `<div class="box">
       <div class="ph">
         <h2>الإعلانات: أندرويد مقابل iOS</h2>
-        <div class="pnote">AdMob API · تقرير الشبكة · USD · آخر ${RANGE} يومًا · ${days[0]} ← ${days[days.length-1]}</div>
+        <details class="evd"><summary>المصدر</summary>
+          <div class="fulltext">AdMob API · تقرير الشبكة · USD · آخر ${RANGE} يومًا · ${days[0]} ← ${days[days.length-1]}</div>
+        </details>
       </div>
       <div class="split">
         <div class="side and"><div class="l">أندرويد</div>
@@ -673,18 +736,13 @@ function renderChrome(){
           <div class="v">${fmtMoney(ios.earn)}<span>USD</span></div>
           <div class="p">${pct(ios.earn)}% من الإعلانات · ${fmtN(ios.impr)} ظهور</div></div>
       </div>
-      <div class="tops"><span class="t">أعلى التطبيقات إعلانًا · المجموع المطابق ${fmtMoney(matched)}:</span>
+      <div class="tops"><span class="t">أعلى التطبيقات:</span>
         ${top.map(x=>`<span class="tp">${esc(x.n)}<b>${fmtMoney(x.v)}</b></span>`).join('')}
       </div>
     </div>`;
   })();
 
-  document.getElementById('moneysum').innerHTML =
-    `<span>مجموع المصدرين معًا</span><b>${fmtMoney(adm + app)}</b>
-     <span class="eq">=</span><span>AdMob <b>${fmtMoney(adm)}</b></span>
-     <span class="eq">+</span><span>آبل <b>${fmtMoney(app)}</b></span>
-     <span class="eq">·</span><span>آخر ${RANGE} يومًا، لا شيء غير هذين المصدرين</span>`;
-  document.getElementById('hero-line').innerHTML = `
+  const __heroLineUnused = `
     <span>${DATA.apps.length} تطبيقًا منشورًا</span><span class="sep"></span>
     <span>${playLive} على جوجل بلاي</span><span class="sep"></span>
     <span>${appleNotLive} على بلاي ونسخة أبل لم تُنشر بعد</span>
@@ -835,6 +893,13 @@ function decisionUrl(f, action, note){
     + '&labels=' + encodeURIComponent(DECISION_LABEL);
 }
 
+function shortText(t){
+  t = String(t||'').trim();
+  const cut = t.split(/\s·\s|\s—\s|\n/)[0];
+  const one = (cut || t).replace(/\s+/g,' ');
+  return one.length > 96 ? one.slice(0, 93).replace(/[\s,،.]+$/,'') + '…' : one;
+}
+
 function metricBlock(f){
   const ev = f.evidence || {};
   const isMoney = f.kind.startsWith('revenue');
@@ -862,16 +927,19 @@ function findingCard(f, quiet){
     <div class="edge"></div>
     <div class="body">
       <div class="hd">
-        <span class="sevtag">${sev.ar}</span>
+        <span class="sevtag">خطورة · ${sev.ar}</span>
         <span class="appname">${esc(f.app.name_ar || f.app.name)}</span>
         <span class="chip">${esc(f.app.package)}</span>
-        <span class="chip">${esc(ownerAr(f.owner))}</span>
+        <span class="chip">المسؤول · ${esc(ownerAr(f.owner))}</span>
         ${stateChip}
       </div>
       <h3>${esc(f.title)}</h3>
       ${metricBlock(f)}
-      <p class="detail">${esc(f.detail)}</p>
-      <div class="rule">القاعدة: ${esc(f.rule)}</div>
+      <p class="detail">${esc(shortText(f.detail))}</p>
+      <details class="evd"><summary>التفاصيل والمصدر</summary>
+        <div class="fulltext">${esc(f.detail)}</div>
+        <div class="rule">${esc(f.rule)}</div>
+      </details>
       ${dismissed && note ? `<div class="note">ملاحظتك: ${esc(note)}</div>`:''}
       <div class="row">
         <textarea data-comment placeholder="ملاحظتك على هذا البند…">${esc(comment)}</textarea>
@@ -1000,6 +1068,70 @@ function bindCards(root){
 }
 
 /* ---------- render: drawer ---------- */
+function localeGrid(app){
+  const cell = (k, v, ok) => `<div class="f ${ok===true?'ok':ok===false?'bad':'neu'}">
+      <span class="fk">${k}</span><span class="fv">${v}${ok===true?' ✓':ok===false?' ✗':''}</span></div>`;
+  const groups = [];
+  const pl = app.play?.listings || [];
+  if(pl.length){
+    groups.push('<div class="gtitle">Google Play</div>' + pl.map(l=>{
+      const shots = l.images?.phoneScreenshots?.count||0;
+      return `<div class="lrow">
+        <div class="lname mono">${esc(l.locale)}</div>
+        ${cell('اللقطات', shots+'/8', shots>=8)}
+        ${cell('الوصف', (l.full_len||0)?fmtN(l.full_len):'-', !!l.full_len)}
+        ${cell('الوصف القصير', (l.short_len||0)?l.short_len+'/80':'-', !!l.short_len)}
+        ${cell('العنوان', (l.title_len||0)?l.title_len+'/30':'-', !!l.title_len)}
+        ${cell('صورة العرض', (l.images?.featureGraphic?.count||0)?'موجودة':'ناقصة', !!(l.images?.featureGraphic?.count))}
+      </div>`;
+    }).join(''));
+  }
+  const ap = app.apple?.locales || [];
+  if(ap.length){
+    groups.push('<div class="gtitle">App Store</div>' + ap.map(l=>{
+      const iph = (l.sets||[]).filter(x=>(x.type||'').includes('IPHONE'));
+      const best = Math.max(0, ...iph.map(x=>x.count||0));
+      return `<div class="lrow">
+        <div class="lname mono">${esc(l.locale)}</div>
+        ${cell('اللقطات', best+'/10', best>=10)}
+        ${cell('الوصف', (l.desc_len||0)?fmtN(l.desc_len):'-', !!l.desc_len)}
+        ${cell('النص الترويجي', (l.promo_len||0)?l.promo_len+'/170':'-', !!l.promo_len)}
+        ${cell('الكلمات', (l.keywords_len||0)?l.keywords_len+'/100':'-', !!l.keywords_len)}
+        ${cell('الروابط', l.support_url?'موجودة':'ناقصة', !!l.support_url)}
+      </div>`;
+    }).join(''));
+  }
+  return groups.length ? groups.join('') : '<div class="lnote">لا بيانات لغة.</div>';
+}
+
+function storeTiles(app){
+  const pl = app.play?.listings || [];
+  const ap = app.apple?.locales || [];
+  const t = (k, v, ok) => `<div class="tile ${ok===true?'ok':ok===false?'bad':''}">
+      <div class="k">${k}</div><div class="v">${v}</div>
+      ${ok===true?'<div class="m">✓</div>':ok===false?'<div class="m">✗</div>':''}</div>`;
+  const out = [];
+  if(pl.length){
+    const minshots = Math.min(...pl.map(l=>l.images?.phoneScreenshots?.count||0));
+    const feat = pl.filter(l=>l.images?.featureGraphic?.count).length;
+    const desc = pl.filter(l=>l.full_len).length;
+    out.push(t('لغات بلاي', pl.length, null));
+    out.push(t('اللقطات', minshots+'/8', minshots>=8));
+    out.push(t('صورة العرض', feat+'/'+pl.length, feat===pl.length));
+    out.push(t('الوصف', desc+'/'+pl.length, desc===pl.length));
+  }
+  if(ap.length){
+    const best = Math.max(...ap.map(l=>Math.max(0,...(l.sets||[]).filter(x=>(x.type||'').includes('IPHONE')).map(x=>x.count||0))));
+    const kw = ap.filter(l=>l.keywords_len).length;
+    const sup = ap.filter(l=>l.support_url).length;
+    out.push(t('لغات أبل', ap.length, null));
+    out.push(t('اللقطات', best+'/10', best>=10));
+    out.push(t('الكلمات', kw+'/'+ap.length, kw===ap.length));
+    out.push(t('الروابط', sup+'/'+ap.length, sup===ap.length));
+  }
+  return out.length ? out.join('') : '<div class="tile"><div class="k">لا بيانات متجر</div></div>';
+}
+
 function openApp(id){
   const app = DATA.apps.find(a=>a.id===id);
   if(!app) return;
@@ -1049,8 +1181,8 @@ function openApp(id){
     <div class="sect"><h4>الأرقام · ${RANGE} يومًا</h4>
       <div class="statrow">
         <div class="stat"><div class="l">${(app.play?.installs?.daily||[]).length?'التثبيتات':'تثبيتات بلاي'}</div><div class="v">${(app.play?.installs?.daily||[]).length?fmtN(inst)+' '+deltaHtml(tI):'<span style="font-size:13px;font-weight:700;color:rgba(11,16,32,.45)">غير متاح</span>'}</div></div>
-        <div class="stat"><div class="l">إيراد الإعلانات</div><div class="v">${fmtMoney(adm)} ${deltaHtml(tA)}</div></div>
-        <div class="stat"><div class="l">مبيعات أبل</div><div class="v">${fmtMoney(appRev)} <small>${fmtN(units)} نسخة</small></div></div>
+        <div class="stat"><div class="l">إيراد AdMob</div><div class="v">${fmtMoney(adm)} ${deltaHtml(tA)}</div></div>
+        <div class="stat"><div class="l">مبيعات آبل</div><div class="v">${fmtMoney(appRev)} <small>${fmtN(units)} نسخة</small></div></div>
       </div>
       <div style="margin-top:10px">${sparkline(series(app.play?.installs?.daily,'installs',RANGE),{w:640,h:70,color:'#0B1020'})}</div>
     </div>
@@ -1068,12 +1200,9 @@ function openApp(id){
       <div class="shots">${shots.map(s=>`<img loading="lazy" src="${esc(s.u)}" alt="" referrerpolicy="no-referrer">`).join('')}</div>
     </div>`:''}
 
-    <div class="sect"><h4>جوجل بلاي · لكل لغة</h4>
-      <table class="t"><tr><td>اللغة</td><td>لقطات</td><td>فيچر</td><td>الوصف</td></tr>${locales||'<tr><td colspan="4">لا بيانات</td></tr>'}</table>
-    </div>
-
-    <div class="sect"><h4>أبل · لكل لغة</h4>
-      <table class="t"><tr><td>اللغة</td><td>لقطات</td><td>كلمات مفتاحية</td><td>روابط</td></tr>${appleLocs||'<tr><td colspan="4">لا بيانات</td></tr>'}</table>
+    <div class="sect"><h4>الحقول لكل لغة</h4>
+      <div class="lgrid">${localeGrid(app)}</div>
+      <div class="lnote">ما لا يعطيه المتجر عبر الـAPI لا يُعرض. الأرقام هي الطول مقابل الحد.</div>
     </div>
 
     <div class="sect"><h4>المنتجات</h4>
@@ -1087,7 +1216,7 @@ function openApp(id){
       ${fs.length ? fs.map(f=>`<div class="pcard" style="--sev:${SEV[f.severity]?.c||'#19D3FF'};margin-bottom:10px">
         <div class="edge"></div><div class="body">
           <div class="hd"><span class="chip ${f.severity==='high'?'bad':f.severity==='medium'?'warn':'ok'}">${SEV[f.severity]?.ar||f.severity}</span>
-          <span class="chip">${esc(ownerAr(f.owner))}</span></div>
+          <span class="chip">المسؤول · ${esc(ownerAr(f.owner))}</span></div>
           <h3 style="font-size:15px">${esc(f.title)}</h3>
           <p class="detail" style="font-size:12.5px">${esc(f.detail)}</p>
         </div></div>`).join('') : '<div style="font-size:13px;color:rgba(11,16,32,.5)">لا بنود مفتوحة.</div>'}
