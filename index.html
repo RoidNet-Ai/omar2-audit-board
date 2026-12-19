@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=38">
+<link rel="icon" href="assets/icon-512.png?v=39">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=38") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=38") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=39") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=39") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -473,7 +473,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=38" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=39" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -482,14 +482,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v38 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v39 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=38" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=39" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -918,12 +918,12 @@ function renderApps(){
     if(tRev.pct!==null && tRev.pct>=50 && tRev.prev>=1) surge = '<div class="badge c">▲ صعود</div>';
     else if(tRev.pct!==null && tRev.pct<=-50 && tRev.prev>=1) surge = '<div class="badge r">▼ هبوط</div>';
     const playChip = app.play?.version
-      ? `<span class="chip ok">بلاي ${esc(app.play.version)}</span>`
+      ? `<span class="chip ok">بلاي · إصدار ${esc(app.play.version)}</span>`
       : `<span class="chip">بلاي غير منشور</span>`;
     const appleChip = app.apple?.available
       ? (app.apple.state==='READY_FOR_SALE'
           ? `<span class="chip ok">أبل مباشر</span>`
-          : `<span class="chip warn">أبل ${esc(appleStateAr(app.apple.state))}</span>`)
+          : `<span class="chip warn">آبل · ${esc(appleStateAr(app.apple.state))}</span>`)
       : `<span class="chip">أبل غير موجود</span>`;
     return `<article class="tile ${topRev.has(app.id)?'big':''}" data-app="${esc(app.id)}" style="--edge:${edge}">
       <div class="top">
