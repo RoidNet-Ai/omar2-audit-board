@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=19">
+<link rel="icon" href="assets/icon-512.png?v=20">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=19") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=19") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=20") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=20") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -76,6 +76,8 @@ header.bar img{height:30px; width:auto}
 header.bar .t{font-weight:800; font-size:19px; letter-spacing:-.01em}
 header.bar .t small{display:block; font-weight:500; font-size:11.5px; color:rgba(11,16,32,.55); letter-spacing:0}
 header.bar .spacer{flex:1}
+.pill.dec{text-decoration:none; border:1px solid rgba(11,16,32,.16); font-weight:800}
+.pill.dec:hover{background:rgba(11,16,32,.06)}
 .pill{
   display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px;
   background:rgba(11,16,32,.06); font-size:12px; font-weight:600; color:rgba(11,16,32,.72);
@@ -269,6 +271,19 @@ header.bar .spacer{flex:1}
 @media (max-width:680px){
   .lrow{grid-template-columns:56px 1fr 1fr}
 }
+.cmp{margin:10px 0 4px; border:1px solid rgba(11,16,32,.1); border-radius:12px; padding:10px 12px; background:rgba(11,16,32,.02)}
+.cmphead{font:800 12px/1.3 var(--f); color:var(--ink); display:flex; gap:8px; align-items:center}
+.cmphead .cmpbad{font:700 10.5px/1 var(--f); color:#B4471E; background:rgba(224,103,47,.15); border-radius:999px; padding:4px 8px}
+.cmphead .cmpok{font:700 10.5px/1 var(--f); color:#0B6B4A; background:rgba(15,138,95,.14); border-radius:999px; padding:4px 8px}
+.cmpsides{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px}
+.cmpsides .side{display:flex; flex-wrap:wrap; gap:5px; align-content:flex-start}
+.cmpsides .h{font:800 11px/1 var(--f); color:rgba(11,16,32,.55); flex-basis:100%; margin-bottom:2px}
+.cmpsides .h b{color:var(--ink)}
+.pchip{font:700 10.5px/1 var(--f); color:rgba(11,16,32,.75); background:rgba(11,16,32,.06); border-radius:999px; padding:5px 9px}
+.pchip.only{color:#B4471E; background:rgba(224,103,47,.16)}
+.cmpfoot{font:600 10.5px/1.4 var(--f); color:rgba(11,16,32,.5); margin-top:8px}
+.cmpsides .none{font:600 11px/1 var(--f); color:rgba(11,16,32,.4)}
+@media (max-width:680px){ .cmpsides{grid-template-columns:1fr} }
 .tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
 .tile{border-radius:10px; padding:10px 8px; background:rgba(11,16,32,.045); text-align:center}
 .tile .k{font:700 10px/1.3 var(--f); color:rgba(11,16,32,.55)}
@@ -392,7 +407,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=19" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=20" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -401,17 +416,18 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v19 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v20 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=19" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=20" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
+    <a class="pill dec" href="https://github.com/RoidNet-Ai/omar2-audit/issues?q=is%3Aissue+label%3A%D9%82%D8%B1%D8%A7%D8%B1-%D8%B9%D9%85%D8%B1" target="_blank" rel="noopener">قراراتي ↗</a>
     <span class="pill">آخر قراءة <b id="hdr-date">—</b></span>
     <span class="pill">الفترة <b id="hdr-period">—</b></span>
     <span class="pill" id="hdr-live"></span>
@@ -893,6 +909,29 @@ function decisionUrl(f, action, note){
     + '&labels=' + encodeURIComponent(DECISION_LABEL);
 }
 
+function productCompare(app){
+  const ap = app.apple?.products || {}, pl = app.play?.products || {};
+  const apIds = [...(ap.subs||[]), ...(ap.iap||[])].map(p=>p.id);
+  const plIds = [...(pl.subs||[]), ...(pl.one_time||[])].map(p=>p.id);
+  const short = id => String(id).split('.').pop();
+  const all = [...new Set([...apIds, ...plIds])];
+  const onlyAp = all.filter(i=>apIds.includes(i) && !plIds.includes(i));
+  const onlyPl = all.filter(i=>plIds.includes(i) && !apIds.includes(i));
+  const both = all.filter(i=>apIds.includes(i) && plIds.includes(i));
+  const chip = (i, cls) => `<span class="pchip ${cls}">${esc(short(i))}</span>`;
+  return `<div class="cmp">
+    <div class="cmphead">المنتجات · ${all.length}
+      ${(onlyAp.length||onlyPl.length)?`<span class="cmpbad">غير متطابق ${onlyAp.length+onlyPl.length}</span>`:'<span class="cmpok">متطابق</span>'}</div>
+    <div class="cmpsides">
+      <div class="side"><div class="h">آبل <b>${apIds.length}</b></div>
+        ${apIds.length?apIds.map(i=>chip(i, onlyAp.includes(i)?'only':'')).join(''):'<span class="none">لا منتجات</span>'}</div>
+      <div class="side"><div class="h">بلاي <b>${plIds.length}</b></div>
+        ${plIds.length?plIds.map(i=>chip(i, onlyPl.includes(i)?'only':'')).join(''):'<span class="none">لا منتجات</span>'}</div>
+    </div>
+    <div class="cmpfoot">${both.length} على المتجرين${(onlyAp.length||onlyPl.length)?` · ${onlyAp.length+onlyPl.length} على متجر واحد`:''}</div>
+  </div>`;
+}
+
 function shortText(t){
   t = String(t||'').trim();
   const cut = t.split(/\s·\s|\s—\s|\n/)[0];
@@ -935,7 +974,7 @@ function findingCard(f, quiet){
       </div>
       <h3>${esc(f.title)}</h3>
       ${metricBlock(f)}
-      <p class="detail">${esc(shortText(f.detail))}</p>
+      ${f.kind && f.kind.includes('products') ? productCompare(f.app) : `<p class="detail">${esc(shortText(f.detail))}</p>`}
       <details class="evd"><summary>التفاصيل والمصدر</summary>
         <div class="fulltext">${esc(f.detail)}</div>
         <div class="rule">${esc(f.rule)}</div>
