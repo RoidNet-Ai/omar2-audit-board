@@ -468,6 +468,7 @@ function renderChrome(){
   const inst = DATA.apps.reduce((a,x)=>a+windowSum(x.play?.installs?.daily,'installs',30),0);
   const adm  = DATA.apps.reduce((a,x)=>a+windowSum(x.admob?.daily,'amount',30),0);
   const app  = DATA.apps.reduce((a,x)=>a+windowSum(x.apple?.sales?.daily,'proceeds',30),0);
+  const appleUnits = DATA.apps.reduce((a,x)=>a+windowSum(x.apple?.sales?.daily,'units',30),0);
   const probs = openProblems();
   const sevCount = s => probs.filter(f=>f.severity===s).length;
 
@@ -476,10 +477,10 @@ function renderChrome(){
 
   document.getElementById('kpis').innerHTML = `
     <div class="kpi">
-      <div class="lab">التثبيتات · ٣٠ يوم</div>
-      <div class="val">${fmtN(inst)}<span>تثبيت</span></div>
+      <div class="lab">${inst>0?'التثبيتات · ٣٠ يوم':'تنزيلات أبل · ٣٠ يوم'}</div>
+      <div class="val">${fmtN(inst>0?inst:appleUnits)}<span>${inst>0?'تثبيت':'تنزيل'}</span></div>
       <div class="sub">${deltaHtml(trendOf(flatten(instSeries,'installs'),'installs'))} مقابل الأسبوع السابق</div>
-      <div class="spark">${sparkline(instSeries.map(r=>r.installs),{w:150,h:52,color:'#19D3FF'})}</div>
+      <div class="spark">${sparkline((inst>0?instSeries.map(r=>r.installs):sumSeries('apple','units').map(r=>r.units)),{w:150,h:52,color:'#19D3FF'})}</div>
     </div>
     <div class="kpi">
       <div class="lab">إيراد الإعلانات · ٣٠ يوم</div>
@@ -557,14 +558,15 @@ function renderApps(){
   el.innerHTML = apps.map(app=>{
     const w = worstSeverity(app);
     const edge = w ? SEV[w.severity].c : 'rgba(25,211,255,.35)';
+    const hasInst = (app.play?.installs?.daily||[]).length > 0;
     const inst = windowSum(app.play?.installs?.daily,'installs',30);
     const rev  = windowSum(app.admob?.daily,'amount',30);
     const tInst = trendOf(app.play?.installs?.daily,'installs');
     const tRev  = trendOf(app.admob?.daily,'amount');
     const cnt = (app.findings||[]).filter(f=>f.layer!=='quiet' && !isDismissed(f)).length;
     let surge = '';
-    if(tRev.pct!==null && tRev.pct>=50) surge = '<div class="badge c">▲ صعود</div>';
-    else if(tRev.pct!==null && tRev.pct<=-50) surge = '<div class="badge r">▼ هبوط</div>';
+    if(tRev.pct!==null && tRev.pct>=50 && tRev.prev>=1) surge = '<div class="badge c">▲ صعود</div>';
+    else if(tRev.pct!==null && tRev.pct<=-50 && tRev.prev>=1) surge = '<div class="badge r">▼ هبوط</div>';
     const playChip = app.play?.version
       ? `<span class="chip ok">بلاي ${esc(app.play.version)}</span>`
       : `<span class="chip">بلاي غير منشور</span>`;
@@ -584,8 +586,8 @@ function renderApps(){
       </div>
       <div class="charts">
         <div class="ch">
-          <div class="cap"><span>التثبيتات</span><b>${fmtN(inst)}</b></div>
-          ${sparkline(series(app.play?.installs?.daily,'installs',30),{w:150,h:38,color: tInst.pct!==null&&tInst.pct<0?'#FF5C39':'#19D3FF'})}
+          <div class="cap"><span>${hasInst?'التثبيتات':'تنزيلات أبل'}</span><b>${hasInst?fmtN(inst):(app.numbers?.apple_units_30d||0)}</b></div>
+          ${sparkline(hasInst?series(app.play?.installs?.daily,'installs',30):series(app.apple?.sales?.daily,'units',30),{w:150,h:38,color: (hasInst?tInst:tRev).pct!==null&&(hasInst?tInst:tRev).pct<0?'#FF5C39':'#19D3FF'})}
         </div>
         <div class="ch">
           <div class="cap"><span>الإعلانات</span><b>${fmtMoney(rev)}</b></div>
@@ -594,7 +596,7 @@ function renderApps(){
       </div>
       <div class="foot">
         ${playChip}${appleChip}
-        ${deltaHtml(tInst)}<span style="font-size:10.5px;color:rgba(239,236,230,.4)">تثبيت</span>
+        ${hasInst?deltaHtml(tInst)+'<span style="font-size:10.5px;color:rgba(239,236,230,.4)">تثبيت</span>':'<span class="chip">تثبيتات بلاي غير متاحة</span>'}
       </div>
     </article>`;
   }).join('');
