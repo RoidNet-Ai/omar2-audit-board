@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=24">
+<link rel="icon" href="assets/icon-512.png?v=25">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=24") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=24") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=25") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=25") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -97,12 +97,14 @@ header.bar .spacer{flex:1}
   margin:26px -18px 0; padding:34px 18px 30px; background:var(--paper); color:var(--ink);
   border-bottom:1px solid var(--paper-line);
 }
-.hero .kpis{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
+.hero .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(176px,1fr)); gap:12px}
 .kpi .infobtn{position:absolute; inset-inline-start:14px; bottom:10px; width:20px; height:20px; border-radius:50%;
   border:1px solid rgba(11,16,32,.18); background:transparent; color:rgba(11,16,32,.55); font:700 11px/1 var(--f);
   cursor:pointer; padding:0}
 .kpi .ev{position:relative; z-index:2; font:600 10.5px/1.45 var(--f); color:rgba(11,16,32,.62);
   background:rgba(11,16,32,.05); border-radius:8px; padding:6px 8px; margin:8px 0 4px}
+.kpi .share{font:700 11px/1.4 var(--f); color:#0B6B4A}
+.kpi .share.ios{color:#B4471E}
 .kpi.act{cursor:pointer}
 .kpi.act:hover{transform:translateY(-1px)}
 .kpi .notperiod{font:600 10.5px/1 var(--f); color:var(--mute); margin:6px 0 10px; letter-spacing:.2px}
@@ -419,7 +421,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=24" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=25" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -428,14 +430,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v24 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v25 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=24" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=25" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -683,11 +685,23 @@ function renderChrome(){
     if(!keys.length) return { txt: '$0.00', unit: 'USD', info: `Google Play، تقرير المبيعات · آخر ${RANGE} يومًا · لا صفوف دفع في التقرير.` };
     const win = playSales.window ? playSales.window[0]+' → '+playSales.window[1] : 'آخر '+RANGE+' يومًا';
     const money = keys.map(k=>`${k} ${t[k].toLocaleString('en-US',{maximumFractionDigits:2})}`).join(' · ');
-    if(keys.length === 1) return { txt: t[keys[0]].toLocaleString('en-US',{maximumFractionDigits:2}), unit: keys[0],
-      info: `Google Play، تقرير المبيعات · ${keys[0]} · ${win} · ${playSales.rows||0} عملية` };
+    const u = playSales.usd || {};
+    if(u.total){
+      const detail = (u.lines||[]).map(l=>`${l.cur} ${l.amt} = $${l.usd}`).join(' · ');
+      return { txt: fmtMoney(u.total), unit: 'USD',
+        info: `Google Play، تقرير المبيعات · ${win} · ${money} · حُوّلت بسعر ${u.rate_date} من ${u.rate_source} · ${detail}` };
+    }
     return { txt: String(playSales.rows||0), unit: 'عملية',
-      info: `Google Play، تقرير المبيعات · ${win} · ${money} · بلا تحويل بين العملات` };
+      info: `Google Play، تقرير المبيعات · ${win} · ${money} · لا سعر صرف متاح لهذه العملات` };
   })();
+
+  const adDays = (() => { const end=new Date(DATA.period[1]+'T00:00:00Z'); const a=[];
+    for(let i=RANGE-1;i>=0;i--){ const d=new Date(end); d.setUTCDate(d.getUTCDate()-i); a.push(d.toISOString().slice(0,10)); } return a; })();
+  const adSeriesFor = p => adDays.map(day => { const c = ((DATA.admob_platform||{}).daily||{})[p]||{}; return (c[day]||[0])[0]||0; });
+  const adImpr = p => adDays.reduce((a,day)=>{ const c=((DATA.admob_platform||{}).daily||{})[p]||{}; return a + ((c[day]||[0,0])[1]||0); },0);
+  const adShare = p => { const a=(adSplit&&adSplit.Android)||0, i=(adSplit&&adSplit.iOS)||0, t=a+i;
+    return t ? Math.round(((p==='iOS'?i:a)/t)*100) : 0; };
+  const adSpark = p => sparkline(adSeriesFor(p),{w:150,h:44,color:p==='iOS'?'#E0672F':'#0B6B4A',fluid:true});
 
   const card = (o) => `<div class="kpi ${o.cls||''}" ${o.act?`data-act="${o.act}" role="button" tabindex="0"`:''}>
       <div class="lab">${o.lab}</div>
@@ -703,10 +717,18 @@ function renderChrome(){
            delta: deltaHtml(trendOf(flatten(instSeries,'installs'),'installs')),
            spark: sparkline((inst>0?instSeries.map(r=>r.installs):sumSeries('apple','units').map(r=>r.units)),{w:150,h:44,color:'#19D3FF',fluid:true}),
            info: `Google Play، تقارير التثبيت · آخر ${RANGE} يومًا · آخر يوم بيانات ${lastPlay||'-'}` }),
-    card({ lab: 'إيراد AdMob', val: fmtMoney(adm), unit: 'USD',
+    card({ lab: 'إعلانات AdMob', val: fmtMoney(adm), unit: 'USD',
            delta: deltaHtml(trendOf(flatten(admSeries,'amount'),'amount')),
            spark: sparkline(admSeries.map(r=>r.amount),{w:150,h:44,color:'#0B1020',fluid:true}),
-           info: `AdMob API · USD · آخر ${RANGE} يومًا · أندرويد ${fmtMoney((adSplit&&adSplit.Android)||0)} + iOS ${fmtMoney((adSplit&&adSplit.iOS)||0)}` }),
+           info: `مجموع البطاقتين: أندرويد ${fmtMoney((adSplit&&adSplit.Android)||0)} + iOS ${fmtMoney((adSplit&&adSplit.iOS)||0)} · AdMob API · USD · آخر ${RANGE} يومًا` }),
+    card({ lab: 'إعلانات أندرويد', val: fmtMoney((adSplit&&adSplit.Android)||0), unit: 'USD',
+           delta: `<span class="share">${adShare('Android')}% من الإعلانات · ${fmtN(adImpr('Android'))} ظهور</span>`,
+           spark: adSpark('Android'),
+           info: `AdMob API · PLATFORM=Android · USD · آخر ${RANGE} يومًا` }),
+    card({ lab: 'إعلانات iOS', val: fmtMoney((adSplit&&adSplit.iOS)||0), unit: 'USD',
+           delta: `<span class="share ios">${adShare('iOS')}% من الإعلانات · ${fmtN(adImpr('iOS'))} ظهور</span>`,
+           spark: adSpark('iOS'),
+           info: `AdMob API · PLATFORM=iOS · USD · آخر ${RANGE} يومًا` }),
     card({ lab: 'مبيعات آبل', val: fmtMoney(app), unit: 'USD',
            spark: sparkline(sumSeries('apple','proceeds').map(r=>r.proceeds),{w:150,h:44,color:'#0B1020',fluid:true}),
            info: `App Store Connect، بعد عمولة أبل · آخر ${RANGE} يومًا · ${fmtN(appleUnits)} نسخة · ${app>0?'عملات مختلفة':'لا عمليات مدفوعة'} · لا تشمل الإعلانات` }),
