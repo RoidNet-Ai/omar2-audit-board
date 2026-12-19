@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=73">
+<link rel="icon" href="assets/icon-512.png?v=74">
 <style>
 /* ================= عمر ٢ — design system v2 =================
    one type scale (12 / 15 / 22) · one spacing scale (4/8/12/16/24/32)
@@ -524,7 +524,7 @@ details.kvr .kd a{color:var(--accent)}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=73" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=74" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -533,14 +533,14 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v73 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v74 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" title="الرئيسية">
-      <img src="assets/logo-paper.svg?v=73" alt="RoidNet">
+      <img src="assets/logo-paper.svg?v=74" alt="RoidNet">
       <span class="t">لوحة عمر ٢</span>
     </div>
     <span class="stamp"><span class="sl">آخر قراءة </span><b id="hdr-date" dir="ltr">—</b></span>
@@ -866,34 +866,34 @@ function renderChrome(){
     </div>`;
 
   document.getElementById('kpis').innerHTML = [
-    card({ lab: 'تثبيتات · جوجل بلاي', color:'#3DDC97', icon: ICON.dl, val: fmtN(inst), unit: 'تثبيت',
+    card({ lab: 'تثبيتات · جوجل بلاي', color:'#3DDC97', icon: ICON.dl, act:'installs-play', val: fmtN(inst), unit: 'تثبيت',
            delta: deltaHtml(trendOf(flatten(instSeries,'installs'),'installs')),
            spark: sparkline(instSeries.map(r=>r.installs),{w:200,h:44,color:'#3DDC97',fluid:true}),
            info: L(['<span class="evh">تثبيتات جوجل بلاي</span>', 'المصدر: تقارير التثبيت من Google Play', `الفترة: آخر ${RANGE} يومًا`, `آخر يوم وصلنا منه بيانات: ${lastPlay||'-'}`]) }),
-    card({ lab: 'تثبيتات · آبل', color:'#A78BFA', icon: ICON.dl, val: fmtN(appleUnits), unit: 'تثبيت',
+    card({ lab: 'تثبيتات · آبل', color:'#A78BFA', icon: ICON.dl, act:'installs-apple', val: fmtN(appleUnits), unit: 'تثبيت',
            delta: deltaHtml(trendOf(sumSeries('apple','units'),'units')),
            spark: sparkline(sumSeries('apple','units').map(r=>r.units),{w:200,h:44,color:'#A78BFA',fluid:true}),
            info: L(['<span class="evh">تثبيتات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, 'عدد التثبيتات، ومعاها التثبيتات المجانية']) }),
-    card({ lab: 'إعلانات · AdMob · أندرويد', color:'#3DDC97', icon: ICON.coin, val: adSplit ? fmtMoney(adSplit.Android||0) : 'غير موجود', unit: adSplit ? 'USD' : '',
+    card({ lab: 'إعلانات · AdMob · أندرويد', color:'#3DDC97', icon: ICON.coin, act:'admob-android', val: adSplit ? fmtMoney(adSplit.Android||0) : 'غير موجود', unit: adSplit ? 'USD' : '',
            delta: adSplit ? deltaHtml(adPlatDelta('Android')) : '',
            spark: adSplit ? adSpark('Android') : '',
            info: L(['<span class="evh">إعلانات AdMob · أندرويد</span>', 'المصدر: حساب الإعلانات AdMob', `الفترة: آخر ${RANGE} يومًا`,
                     `الجهاز: أندرويد · ${adShare('Android')}% من الإعلانات`, `المجموع مع آبل ${fmtMoney(((adSplit&&adSplit.Android)||0)+((adSplit&&adSplit.iOS)||0))}${adUnknown>0.005?' · منصة غير معروفة '+fmtMoney(adUnknown):''}`]) }),
-    card({ lab: 'إعلانات · AdMob · آبل', color:'#A78BFA', icon: ICON.coin, val: adSplit ? fmtMoney(adSplit.iOS||0) : 'غير موجود', unit: adSplit ? 'USD' : '',
+    card({ lab: 'إعلانات · AdMob · آبل', color:'#A78BFA', icon: ICON.coin, act:'admob-ios', val: adSplit ? fmtMoney(adSplit.iOS||0) : 'غير موجود', unit: adSplit ? 'USD' : '',
            delta: adSplit ? deltaHtml(adPlatDelta('iOS')) : '',
            spark: adSplit ? adSpark('iOS') : '',
            info: L(['<span class="evh">إعلانات AdMob · آبل</span>', 'المصدر: حساب الإعلانات AdMob', `الفترة: آخر ${RANGE} يومًا`,
                     `الجهاز: iOS · ${adShare('iOS')}% من الإعلانات`, `المجموع مع أندرويد ${fmtMoney(((adSplit&&adSplit.Android)||0)+((adSplit&&adSplit.iOS)||0))}${adUnknown>0.005?' · منصة غير معروفة '+fmtMoney(adUnknown):''}`]) }),
-    card({ lab: 'مبيعات · آبل', color:'#A78BFA', icon: ICON.coin, cls: 'nochart', val: fmtMoney(app), unit: 'USD',
+    card({ lab: 'مبيعات · آبل', color:'#A78BFA', icon: ICON.coin, act:'sales-apple', cls: 'nochart', val: fmtMoney(app), unit: 'USD',
            info: L(['<span class="evh">مبيعات آبل</span>', 'المصدر: تقرير مبيعات آبل', `الفترة: آخر ${RANGE} يومًا`, `${app>0?'بعملات مختلفة':'ما في عمليات مدفوعة'}`, 'لا تشمل الإعلانات']) }),
-    card({ lab: 'مبيعات · جوجل بلاي', color:'#3DDC97', icon: ICON.coin, cls: 'nochart', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
+    card({ lab: 'مبيعات · جوجل بلاي', color:'#3DDC97', icon: ICON.coin, act:'sales-play', cls: 'nochart', val: playVal.txt, unit: playVal.unit, info: playVal.info }),
     card({ lab: 'مشاكل مفتوحة', color:'#FF5C39', cls: 'focus', icon: ICON.alert, val: probs.length===1?'مشكلة واحدة':arCount(probs.length,'مشكلة','مشكلتان','مشاكل','مشكلة'), unit: '',
            delta: `<span class="sevmini"><span class="dot r"></span>${sevCount('high')+sevCount('blocker')} · <span class="dot l"></span>${sevCount('medium')} · <span class="dot c"></span>${sevCount('low')}</span>`,
            act: 'problems',
            info: L(['<span class="evh">مشاكل مفتوحة</span>', 'الحالة الآن', 'ما تتغيّر مع الفترة',
                     `حاد ${sevCount('high')+sevCount('blocker')} · متوسط ${sevCount('medium')} · خفيف ${sevCount('low')}`,
                     'اضغط تشوف المشاكل']) }),
-    card({ lab: 'تقييمات بلا رد', color:'#FF5C39', val: String((DATA.reviews&&DATA.reviews.totals&&DATA.reviews.totals.unanswered)||0), unit: 'تقييم',
+    card({ lab: 'تقييمات بلا رد', color:'#FF5C39', val: (DATA.reviews&&DATA.reviews.totals) ? String(DATA.reviews.totals.unanswered||0) : 'ما انقرأ', unit: (DATA.reviews&&DATA.reviews.totals) ? 'تقييم' : '',
            act: 'reviews',
            info: L(['<span class="evh">تقييمات بلا رد</span>', 'الحالة الآن', 'جوجل بلاي ومتجر أبل', 'اضغط تشوف التقييمات']) })
   ].join('');
@@ -904,14 +904,46 @@ function renderChrome(){
     const ev = b.parentElement.querySelector('.ev');
     ev.hidden = !ev.hidden;
   }));
-  kpisEl.querySelectorAll('[data-act="reviews"]').forEach(el=>{
-    el.addEventListener('click', ()=>{ TAB='reviews'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); });
+  const goTab = (tab, sort) => {
+    TAB = tab;
+    if(sort) SORT = sort;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.dataset.tab===tab));
+    renderAll();
+    window.scrollTo({top:0, behavior:'smooth'});
+  };
+  const kpiDetail = {
+    'admob-android': () => openDetail('إعلانات AdMob · أندرويد', `<div class="lnote">المصدر: حساب الإعلانات AdMob · آخر ${RANGE} يومًا · أندرويد فقط.</div>
+      <div class="kv">${[['الفترة', `${DATA.period[0]} → ${DATA.period[1]}`], ['إعلانات أندرويد', fmtMoney((adSplit&&adSplit.Android)||0)], ['حصة أندرويد', adShare('Android')+'%'], ['إعلانات آبل', fmtMoney((adSplit&&adSplit.iOS)||0)], ['المجموع', fmtMoney(((adSplit&&adSplit.Android)||0)+((adSplit&&adSplit.iOS)||0))]]
+        .map(([k,v])=>`<div class="kvr"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>`),
+    'admob-ios': () => openDetail('إعلانات AdMob · آبل', `<div class="lnote">المصدر: حساب الإعلانات AdMob · آخر ${RANGE} يومًا · iOS فقط.</div>
+      <div class="kv">${[['الفترة', `${DATA.period[0]} → ${DATA.period[1]}`], ['إعلانات آبل', fmtMoney((adSplit&&adSplit.iOS)||0)], ['حصة آبل', adShare('iOS')+'%'], ['إعلانات أندرويد', fmtMoney((adSplit&&adSplit.Android)||0)], ['المجموع', fmtMoney(((adSplit&&adSplit.Android)||0)+((adSplit&&adSplit.iOS)||0))]]
+        .map(([k,v])=>`<div class="kvr"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}</div>`),
+    'sales-apple': () => openDetail('مبيعات · آبل', `<div class="lnote">المصدر: تقرير مبيعات آبل · آخر ${RANGE} يومًا · iOS.</div>
+      <div class="kv"><div class="kvr"><span class="k">مبيعات آبل</span><span class="v">${fmtMoney(app)}</span></div>
+      <div class="kvr"><span class="k">وحدات آبل</span><span class="v">${fmtN(appleUnits)}</span></div>
+      <div class="kvr"><span class="k">الفترة</span><span class="v">${DATA.period[0]} → ${DATA.period[1]}</span></div></div>`),
+    'sales-play': () => openDetail('مبيعات · جوجل بلاي', `<div class="lnote">المصدر: تقرير مبيعات Google Play · ${playSales && playSales.window ? playSales.window[0]+' → '+playSales.window[1] : 'آخر '+RANGE+' يومًا'}.</div>
+      <div class="kv"><div class="kvr"><span class="k">المبيعات</span><span class="v">${playVal.txt} ${playVal.unit||''}</span></div>
+      <div class="kvr"><span class="k">عدد العمليات</span><span class="v">${(playSales&&playSales.rows)||0}</span></div>
+      <div class="kvr"><span class="k">التفصيل</span><span class="v">${esc(playVal.info||'')}</span></div></div>`),
+    'installs-play': () => openDetail('تثبيتات · جوجل بلاي', `<div class="lnote">المصدر: تقارير التثبيت من Google Play · آخر ${RANGE} يومًا · أندرويد.</div>
+      <div class="kv"><div class="kvr"><span class="k">التثبيتات</span><span class="v">${fmtN(inst)}</span></div>
+      <div class="kvr"><span class="k">آخر يوم بيانات</span><span class="v">${lastPlay || '—'}</span></div></div>`),
+    'installs-apple': () => openDetail('تثبيتات · آبل', `<div class="lnote">المصدر: تقرير مبيعات آبل · آخر ${RANGE} يومًا · iOS.</div>
+      <div class="kv"><div class="kvr"><span class="k">التثبيتات</span><span class="v">${fmtN(appleUnits)}</span></div></div>`)
+  };
+  kpisEl.querySelectorAll('[data-act]').forEach(el=>{
+    const act = el.dataset.act;
+    el.addEventListener('click', () => {
+      if(act === 'reviews') return goTab('reviews');
+      if(act === 'problems') return goTab('problems');
+      if(act === 'apps-rev') return goTab('apps','rev');
+      if(act === 'apps-inst') return goTab('apps','inst');
+      const fn = kpiDetail[act];
+      if(fn) fn();
+    });
   });
-  kpisEl.querySelectorAll('[data-act="problems"]').forEach(el=>{
-    const go = ()=>{ TAB='problems'; renderAll(); window.scrollTo({top:0,behavior:'smooth'}); };
-    el.addEventListener('click', go);
-    el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
-  });
+
 
   const lastOf = (getter) => { let m=''; for(const a of DATA.apps){ for(const r of (getter(a)||[])) if(r.date>m) m=r.date; } return m; };
   const fPlay = lastOf(a=>a.play?.installs?.daily);
@@ -1712,14 +1744,22 @@ function renderCompliance(){
   const tile = (kind, icon, num, lab, state) => `<div class="ctile ${state}" data-citem="${kind}" role="button" tabindex="0">
       <span class="ci">${icon}</span><span class="cm"><span class="cn">${num}</span><span class="cl">${lab}</span></span>
       <span class="ch">›</span></div>`;
-  const vit = allFindings().filter(f => (f.kind === 'anr_rate' || f.kind === 'crash_rate') && !isDismissed(f) && !isSolved(f));
+  const vitAll = allFindings().filter(f => f.kind === 'anr_rate' || f.kind === 'crash_rate');
+  const vitSource = !!(DATA.vitals && ((DATA.vitals.apps || []).length || DATA.vitals.window));
+  const vit = vitAll.filter(f => !isDismissed(f) && !isSolved(f));
+  const vitHidden = vitAll.length - vit.length;
   const anrN = vit.filter(f => f.kind === 'anr_rate').length;
   const crashN = vit.filter(f => f.kind === 'crash_rate').length;
   el.innerHTML = `<div class="chead">الامتثال والاستقرار <span class="cwhen">فُحص ${esc(C.checked_at)}</span></div>
     <div class="cgrid">
-      ${tile('stability', vit.length ? '!' : '✓', String(vit.length), 'تعليق وكراش', vit.length ? 'bad' : 'ok')}
-      ${tile('policy', '✓', C.policy_ok + '/' + C.apps_checked, 'سياسة', C.policy_ok === C.apps_checked ? 'ok' : 'warn')}
-      ${tile('page', '!', String(missing.length), 'صفحة 404', missing.length ? 'bad' : 'ok')}
+      ${vitSource
+        ? tile('stability', vit.length ? '!' : (vitHidden ? '·' : '✓'), String(vit.length),
+               vit.length ? 'تعليق وكراش' : (vitHidden ? `ولا واحد مفتوح · ألغيت ${vitHidden}` : 'تعليق وكراش'),
+               vit.length ? 'bad' : (vitHidden ? 'warn' : 'ok'))
+        : tile('stability', '?', '—', 'ما انقرأ', 'warn')}
+      ${C.apps_checked ? tile('policy', C.policy_ok === C.apps_checked ? '✓' : '!', C.policy_ok + '/' + C.apps_checked, 'سياسة', C.policy_ok === C.apps_checked ? 'ok' : 'warn')
+                       : tile('policy', '?', '—', 'ما انقرأ', 'warn')}
+      ${missing.length ? tile('page', '!', String(missing.length), 'صفحة 404', 'bad') : tile('page', '✓', '0', 'صفحة 404', 'ok')}
       ${tile('unv', '?', String(unv.length), 'ما انفحص', unv.length ? 'warn' : 'ok')}
     </div>`;
   const open = (kind) => {
@@ -1753,7 +1793,7 @@ function renderReviews(){
   const n = document.getElementById('n-reviews');
   if(!R || !R.totals){
     if(n) n.textContent = '';
-    el.innerHTML = '<div class="empty">ما وصلت أرقام التقييمات بعد.</div>';
+    el.innerHTML = '<div class="empty">التقييمات ما انقرأت بهالبناء — ما في أرقام، ومو صفر.</div>';
     return;
   }
   const t = R.totals;
