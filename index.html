@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=54">
+<link rel="icon" href="assets/icon-512.png?v=55">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=54") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=54") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=55") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=55") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -509,7 +509,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=54" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=55" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -518,14 +518,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v54 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v55 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=54" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=55" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -1541,7 +1541,7 @@ document.getElementById('lockbtn').addEventListener('click', ()=>{ localStorage.
 /* ---------- boot ---------- */
 function showBoard(){
   mergeServerState();
-  OWNER_FILTER = ownerFromHash();
+  if(!OWNER_FILTER) OWNER_FILTER = ownerFromHash();
   if(OWNER_FILTER) TAB = 'problems';
   document.getElementById('lock').style.display = 'none';
   document.getElementById('app').hidden = false;
@@ -1601,6 +1601,8 @@ document.getElementById('eye')?.addEventListener('click', ()=>{
 document.getElementById('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('go').click() });
 (async function(){
   // 1) one-tap link: the key rides in the fragment, never sent to a server
+  const _om = /[#&]o=(omar|musa)/.exec(location.hash || '');
+  if(_om) OWNER_FILTER = _om[1] === 'omar' ? 'Omar 1' : 'Musa/Muse';
   const m = /(?:^#|&)k=([A-Za-z0-9_-]+)/.exec(location.hash || '');
   if(m){
     try{
