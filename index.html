@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=39">
+<link rel="icon" href="assets/icon-512.png?v=40">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=39") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=39") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=40") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=40") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -311,8 +311,10 @@ header.bar .spacer{flex:1}
 .fc.ok{background:rgba(15,138,95,.12)} .fc.ok .fv{color:#0B6B4A}
 .fc.bad{background:rgba(224,103,47,.15)} .fc.bad .fv{color:#B4471E}
 .fc.na{background:rgba(11,16,32,.04)} .fc.na .fv{font-weight:700; font-size:10px; color:rgba(11,16,32,.42)}
-.lgrid .f.tap{cursor:pointer; outline:1px solid rgba(224,103,47,.35)}
-.lgrid .f.tap:hover{outline-color:rgba(224,103,47,.8)}
+.fc.tap{cursor:pointer}
+.fc.tap:hover{filter:brightness(.97)}
+.fc.bad{cursor:pointer; outline:1px solid rgba(224,103,47,.45)}
+.fc.bad:hover{outline-color:rgba(224,103,47,.95)}
 .lnote{font:600 10px/1.5 var(--f); color:rgba(11,16,32,.45); margin-top:8px}
 @media (max-width:680px){
   .lrow{grid-template-columns:56px 1fr 1fr}
@@ -473,7 +475,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=39" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=40" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -482,14 +484,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v39 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v40 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=39" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=40" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -1213,62 +1215,58 @@ function bindCards(root){
 
 /* ---------- render: drawer ---------- */
 function localeGrid(app){
-  const fc = (k, v, st) => `<div class="fc ${st}"><span class="fk">${k}</span><span class="fv">${v}</span></div>`;
-  const NA = 'لا يوفره المتجر';
+  const fc = (k, v, st, meta) => {
+    const attrs = meta
+      ? ` data-field="${esc(meta.field)}" data-loc="${esc(meta.loc)}" data-src="${esc(meta.src)}" data-val="${esc(meta.val)}" data-lim="${esc(meta.lim||'')}" data-state="${st}"`
+      : '';
+    return `<div class="fc ${st} tap"${attrs} role="button" tabindex="0">
+      <span class="fk">${k}</span><span class="fv">${v}${st==='ok'?' ✓':st==='bad'?' ✗':''}</span></div>`;
+  };
   const blocks = [];
   const pl = app.play?.listings || [];
+  const anyTab = pl.some(l=>(l.images?.sevenInchScreenshots?.count||0) > 0);
+  const anyBig = pl.some(l=>(l.images?.tenInchScreenshots?.count||0) > 0);
   if(pl.length){
     const rows = pl.map(l=>{
       const im = l.images || {};
       const shots = im.phoneScreenshots?.count || 0;
       const tab = im.sevenInchScreenshots?.count || 0;
       const big = im.tenInchScreenshots?.count || 0;
+      const M = (field, val, lim) => ({field, loc:l.locale, src:'Google Play', val, lim});
       return `<div class="lcard">
         <div class="lhead"><span class="mono">${esc(l.locale)}</span><span class="lsrc">Google Play</span></div>
         <div class="fgrid">
-          ${fc('العنوان', (l.title_len||0) ? l.title_len+'/30' : 'ناقص', l.title_len ? 'ok':'bad')}
-          ${fc('الوصف القصير', (l.short_len||0) ? l.short_len+'/80' : 'ناقص', l.short_len ? 'ok':'bad')}
-          ${fc('الوصف الطويل', (l.full_len||0) ? fmtN(l.full_len) : 'ناقص', l.full_len ? 'ok':'bad')}
-          ${fc('النص الترويجي', NA, 'na')}
-          ${fc('الكلمات المفتاحية', NA, 'na')}
-          ${fc('لقطات الهاتف', shots+'/8', shots>=8 ? 'ok':'bad')}
-          ${fc('لقطات ٧ بوصة', tab ? tab+'/8' : NA, tab ? (tab>=8?'ok':'bad') : 'na')}
-          ${fc('لقطات ١٠ بوصة', big ? big+'/8' : NA, big ? (big>=8?'ok':'bad') : 'na')}
-          ${fc('الفيديو الترويجي', NA, 'na')}
-          ${fc('صورة العرض', (im.featureGraphic?.count||0) ? 'موجودة' : 'ناقصة', im.featureGraphic?.count ? 'ok':'bad')}
-          ${fc('الأيقونة', (im.icon?.count||0) ? 'موجودة' : 'ناقصة', im.icon?.count ? 'ok':'bad')}
-          ${fc('الفئة', NA, 'na')}
-          ${fc('سياسة الخصوصية', NA, 'na')}
-          ${fc('رابط الدعم', NA, 'na')}
+          ${fc('العنوان', (l.title_len||0)?l.title_len+'/30':'ناقص', l.title_len?'ok':'bad', M('العنوان', l.title_len||0, 30))}
+          ${fc('الوصف القصير', (l.short_len||0)?l.short_len+'/80':'ناقص', l.short_len?'ok':'bad', M('الوصف القصير', l.short_len||0, 80))}
+          ${fc('الوصف الطويل', (l.full_len||0)?fmtN(l.full_len):'ناقص', l.full_len?'ok':'bad', M('الوصف الطويل', l.full_len||0, 4000))}
+          ${fc('لقطات الهاتف', shots+'/8', shots>=8?'ok':'bad', M('لقطات الهاتف', shots, 8))}
+          ${anyTab?fc('لقطات ٧ بوصة', tab?tab+'/8':'ناقصة', tab?(tab>=8?'ok':'bad'):'bad', M('لقطات ٧ بوصة', tab, 8)):''}
+          ${anyBig?fc('لقطات ١٠ بوصة', big?big+'/8':'ناقصة', big?(big>=8?'ok':'bad'):'bad', M('لقطات ١٠ بوصة', big, 8)):''}
+          ${fc('صورة العرض', (im.featureGraphic?.count||0)?'موجودة':'ناقصة', im.featureGraphic?.count?'ok':'bad', M('صورة العرض', im.featureGraphic?.count||0, 1))}
+          ${fc('الأيقونة', (im.icon?.count||0)?'موجودة':'ناقصة', im.icon?.count?'ok':'bad', M('الأيقونة', im.icon?.count||0, 1))}
         </div></div>`;
     }).join('');
     blocks.push('<div class="gtitle">Google Play</div>' + rows);
   }
   const ap = app.apple?.locales || [];
+  const anyIpad = ap.some(l=>(l.sets||[]).some(x=>(x.type||'').includes('IPAD')));
   if(ap.length){
-    const privacy = app.apple?.privacy;
-    const privState = privacy ? ((privacy.url || privacy.present || privacy.state) ? 'ok' : 'bad') : 'na';
     const rows = ap.map(l=>{
       const sets = l.sets || [];
       const iphone = sets.filter(x=>(x.type||'').includes('IPHONE')).reduce((a,x)=>Math.max(a,x.count||0),0);
       const ipad = sets.filter(x=>(x.type||'').includes('IPAD')).reduce((a,x)=>Math.max(a,x.count||0),0);
-      const preview = sets.some(x=>(x.type||'').includes('PREVIEW'));
+      const preview = sets.filter(x=>(x.type||'').includes('PREVIEW')).reduce((a,x)=>Math.max(a,x.count||0),0);
+      const M = (field, val, lim) => ({field, loc:l.locale, src:'App Store', val, lim});
       return `<div class="lcard">
         <div class="lhead"><span class="mono">${esc(l.locale)}</span><span class="lsrc">App Store</span></div>
         <div class="fgrid">
-          ${fc('العنوان', NA, 'na')}
-          ${fc('الوصف القصير', NA, 'na')}
-          ${fc('الوصف الطويل', (l.desc_len||0) ? fmtN(l.desc_len) : 'ناقص', l.desc_len ? 'ok':'bad')}
-          ${fc('النص الترويجي', (l.promo_len||0) ? l.promo_len+'/170' : 'ناقص', l.promo_len ? 'ok':'bad')}
-          ${fc('الكلمات المفتاحية', (l.keywords_len||0) ? l.keywords_len+'/100' : 'ناقص', l.keywords_len ? 'ok':'bad')}
-          ${fc('لقطات iPhone', iphone+'/10', iphone>=10 ? 'ok':'bad')}
-          ${fc('لقطات iPad', ipad ? ipad+'/10' : NA, ipad ? (ipad>=10?'ok':'bad') : 'na')}
-          ${fc('الفيديو الترويجي', preview ? 'موجود' : 'ناقص', preview ? 'ok':'bad')}
-          ${fc('صورة العرض', NA, 'na')}
-          ${fc('الأيقونة', NA, 'na')}
-          ${fc('الفئة', NA, 'na')}
-          ${fc('سياسة الخصوصية', privState==='ok' ? 'موجودة' : privState==='bad' ? 'ناقصة' : NA, privState)}
-          ${fc('رابط الدعم', l.support_url ? 'موجود' : 'ناقص', l.support_url ? 'ok':'bad')}
+          ${fc('الوصف الطويل', (l.desc_len||0)?fmtN(l.desc_len):'ناقص', l.desc_len?'ok':'bad', M('الوصف الطويل', l.desc_len||0, 4000))}
+          ${fc('النص الترويجي', (l.promo_len||0)?l.promo_len+'/170':'ناقص', l.promo_len?'ok':'bad', M('النص الترويجي', l.promo_len||0, 170))}
+          ${fc('الكلمات المفتاحية', (l.keywords_len||0)?l.keywords_len+'/100':'ناقص', l.keywords_len?'ok':'bad', M('الكلمات المفتاحية', l.keywords_len||0, 100))}
+          ${fc('لقطات iPhone', iphone+'/10', iphone>=10?'ok':'bad', M('لقطات iPhone', iphone, 10))}
+          ${anyIpad?fc('لقطات iPad', ipad?ipad+'/10':'ناقصة', ipad?(ipad>=10?'ok':'bad'):'bad', M('لقطات iPad', ipad, 10)):''}
+          ${fc('الفيديو الترويجي', preview?'موجود':'ناقص', preview?'ok':'bad', M('الفيديو الترويجي', preview, 1))}
+          ${fc('رابط الدعم', l.support_url?'موجود':'ناقص', l.support_url?'ok':'bad', M('رابط الدعم', l.support_url?1:0, 1))}
         </div></div>`;
     }).join('');
     blocks.push('<div class="gtitle">App Store</div>' + rows);
@@ -1451,7 +1449,7 @@ document.getElementById('sclose').addEventListener('click', ()=>document.getElem
 document.getElementById('shots').addEventListener('click', e=>{ if(e.target.id==='shots') e.currentTarget.classList.remove('on') });
 document.getElementById('drawer').addEventListener('click', e=>{ if(e.target.id==='drawer') e.currentTarget.classList.remove('on') });
 document.getElementById('dbody').addEventListener('click', e=>{
-  const cell = e.target.closest('.f.tap');
+  const cell = e.target.closest('.fc.tap, .f.tap');
   if(!cell) return;
   const app = window.__CURAPP;
   if(!app) return;
