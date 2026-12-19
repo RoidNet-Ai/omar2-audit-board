@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=76">
+<link rel="icon" href="assets/icon-512.png?v=77">
 <style>
 /* ================= عمر ٢ — design system v2 =================
    one type scale (12 / 15 / 22) · one spacing scale (4/8/12/16/24/32)
@@ -532,7 +532,7 @@ details.kvr .kd a{color:var(--accent)}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=76" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=77" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -541,14 +541,14 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v76 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v77 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" title="الرئيسية">
-      <img src="assets/logo-paper.svg?v=76" alt="RoidNet">
+      <img src="assets/logo-paper.svg?v=77" alt="RoidNet">
       <span class="t">لوحة عمر ٢</span>
     </div>
     <span class="stamp"><span class="sl">آخر قراءة </span><b id="hdr-date" dir="ltr">—</b></span>
@@ -1745,6 +1745,15 @@ function openDetail(title, html){
 function pushLayer(name){
   try{ if(!(history.state && history.state.layer)) history.pushState({layer:name}, ''); }catch(e){}
 }
+try{
+  const _watch = new MutationObserver(()=>{
+    const d = document.getElementById('drawer'), sh = document.getElementById('shots');
+    const on = (d && d.classList.contains('on')) || (sh && sh.classList.contains('on'));
+    if(on) pushLayer('layer');
+  });
+  _watch.observe(document.getElementById('drawer'), {attributes:true, attributeFilter:['class']});
+  _watch.observe(document.getElementById('shots'), {attributes:true, attributeFilter:['class']});
+}catch(e){}
 window.addEventListener('popstate', ()=>{
   const d = document.getElementById('drawer'), s = document.getElementById('shots');
   if(d && d.classList.contains('on')){ d.classList.remove('on'); return; }
