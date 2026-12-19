@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-store, max-age=0">
 <meta http-equiv="Pragma" content="no-cache">
 <title>لوحة عمر ٢ — مراقبة التطبيقات</title>
-<link rel="icon" href="assets/icon-512.png?v=34">
+<link rel="icon" href="assets/icon-512.png?v=35">
 <style>
 @font-face{
   font-family:"Alexandria";
-  src:url("assets/Alexandria-Variable.ttf?v=34") format("truetype-variations"),
-      url("assets/Alexandria-Variable.ttf?v=34") format("truetype");
+  src:url("assets/Alexandria-Variable.ttf?v=35") format("truetype-variations"),
+      url("assets/Alexandria-Variable.ttf?v=35") format("truetype");
   font-weight:100 900; font-style:normal; font-display:swap;
 }
 :root{
@@ -283,6 +283,8 @@ header.bar .spacer{flex:1}
 .lgrid .f.ok{background:rgba(15,138,95,.12)} .lgrid .f.ok .fv{color:#0B6B4A}
 .lgrid .f.bad{background:rgba(224,103,47,.14)} .lgrid .f.bad .fv{color:#B4471E}
 .lgrid .f.neu{background:rgba(11,16,32,.05)}
+.lgrid .f.tap{cursor:pointer; outline:1px solid rgba(224,103,47,.35)}
+.lgrid .f.tap:hover{outline-color:rgba(224,103,47,.8)}
 .lnote{font:600 10px/1.5 var(--f); color:rgba(11,16,32,.45); margin-top:8px}
 @media (max-width:680px){
   .lrow{grid-template-columns:56px 1fr 1fr}
@@ -436,7 +438,7 @@ footer .spacer{flex:1}
 
 <div id="lock">
   <div class="box">
-    <img src="assets/logo-navy.svg?v=34" alt="RoidNet">
+    <img src="assets/logo-navy.svg?v=35" alt="RoidNet">
     <h1>لوحة عمر ٢</h1>
     <p>مراقبة تطبيقات رويدنت — جوجل بلاي وأبل</p>
     <div class="field">
@@ -445,14 +447,14 @@ footer .spacer{flex:1}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v34 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v35 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
 <div class="wrap" id="app" hidden>
   <header class="bar">
     <div class="brand" id="home" style="cursor:pointer" title="الرئيسية">
-      <img src="assets/logo-navy.svg?v=34" alt="RoidNet">
+      <img src="assets/logo-navy.svg?v=35" alt="RoidNet">
       <div class="t">لوحة عمر ٢<small>مراقبة التطبيقات</small></div>
     </div>
     <div class="spacer"></div>
@@ -919,11 +921,14 @@ function decisionUrl(f, action, note){
     '**البند:** `' + f.id + '`',
     '**القرار:** ' + action,
     '**التاريخ:** ' + day,
+    ...(f.evidence && f.evidence.locale ? ['**اللغة:** ' + f.evidence.locale] : []),
+    ...(f.evidence && f.evidence.field ? ['**الحقل:** ' + f.evidence.field + ' — ' + (f.evidence.value ?? '') + (f.evidence.limit ? ' من ' + f.evidence.limit : '')] : []),
     '**ملاحظتي:** ' + (note || '—'),
     '',
     'المشكلة كما تعرضها اللوحة: ' + f.title
   ].join('\n');
-  const machine = '<!-- omar2-decision ' + JSON.stringify({package:f.app.package, problem:f.id, action:kind, date:day, note:note||''}) + ' -->';
+  const machine = '<!-- omar2-decision ' + JSON.stringify({package:f.app.package, problem:f.id, action:kind, date:day, note:note||'',
+      locale:(f.evidence&&f.evidence.locale)||null, field:(f.evidence&&f.evidence.field)||null}) + ' -->';
   const body = human + '\n\n' + machine + '\n';
   return 'https://github.com/' + ISSUES_REPO + '/issues/new'
     + '?title=' + encodeURIComponent(title)
@@ -1137,8 +1142,14 @@ function bindCards(root){
 
 /* ---------- render: drawer ---------- */
 function localeGrid(app){
-  const cell = (k, v, ok) => `<div class="f ${ok===true?'ok':ok===false?'bad':'neu'}">
+  const cell = (k, v, ok, meta) => {
+    const cls = ok===true?'ok':ok===false?'bad':'neu';
+    const attrs = (ok===false && meta)
+      ? ` data-field="${esc(meta.field)}" data-loc="${esc(meta.loc)}" data-src="${esc(meta.src)}" data-val="${esc(meta.val)}" data-lim="${esc(meta.lim||'')}" role="button" tabindex="0"`
+      : '';
+    return `<div class="f ${cls}${attrs?' tap':''}"${attrs}>
       <span class="fk">${k}</span><span class="fv">${v}${ok===true?' ✓':ok===false?' ✗':''}</span></div>`;
+  };
   const groups = [];
   const pl = app.play?.listings || [];
   if(pl.length){
@@ -1146,11 +1157,11 @@ function localeGrid(app){
       const shots = l.images?.phoneScreenshots?.count||0;
       return `<div class="lrow">
         <div class="lname mono">${esc(l.locale)}</div>
-        ${cell('اللقطات', shots+'/8', shots>=8)}
-        ${cell('الوصف', (l.full_len||0)?fmtN(l.full_len):'-', !!l.full_len)}
-        ${cell('الوصف القصير', (l.short_len||0)?l.short_len+'/80':'-', !!l.short_len)}
-        ${cell('العنوان', (l.title_len||0)?l.title_len+'/30':'-', !!l.title_len)}
-        ${cell('صورة العرض', (l.images?.featureGraphic?.count||0)?'موجودة':'ناقصة', !!(l.images?.featureGraphic?.count))}
+        ${cell('اللقطات', shots+'/8', shots>=8, {field:'اللقطات', loc:l.locale, src:'بلاي', val:shots, lim:8})}
+        ${cell('الوصف', (l.full_len||0)?fmtN(l.full_len):'-', !!l.full_len, {field:'الوصف', loc:l.locale, src:'بلاي', val:l.full_len||0, lim:4000})}
+        ${cell('الوصف القصير', (l.short_len||0)?l.short_len+'/80':'-', !!l.short_len, {field:'الوصف القصير', loc:l.locale, src:'بلاي', val:l.short_len||0, lim:80})}
+        ${cell('العنوان', (l.title_len||0)?l.title_len+'/30':'-', !!l.title_len, {field:'العنوان', loc:l.locale, src:'بلاي', val:l.title_len||0, lim:30})}
+        ${cell('صورة العرض', (l.images?.featureGraphic?.count||0)?'موجودة':'ناقصة', !!(l.images?.featureGraphic?.count), {field:'صورة العرض', loc:l.locale, src:'بلاي', val:l.images?.featureGraphic?.count||0, lim:1})}
       </div>`;
     }).join(''));
   }
@@ -1161,11 +1172,11 @@ function localeGrid(app){
       const best = Math.max(0, ...iph.map(x=>x.count||0));
       return `<div class="lrow">
         <div class="lname mono">${esc(l.locale)}</div>
-        ${cell('اللقطات', best+'/10', best>=10)}
-        ${cell('الوصف', (l.desc_len||0)?fmtN(l.desc_len):'-', !!l.desc_len)}
-        ${cell('النص الترويجي', (l.promo_len||0)?l.promo_len+'/170':'-', !!l.promo_len)}
-        ${cell('الكلمات', (l.keywords_len||0)?l.keywords_len+'/100':'-', !!l.keywords_len)}
-        ${cell('الروابط', l.support_url?'موجودة':'ناقصة', !!l.support_url)}
+        ${cell('اللقطات', best+'/10', best>=10, {field:'اللقطات', loc:l.locale, src:'آبل', val:best, lim:10})}
+        ${cell('الوصف', (l.desc_len||0)?fmtN(l.desc_len):'-', !!l.desc_len, {field:'الوصف', loc:l.locale, src:'آبل', val:l.desc_len||0, lim:4000})}
+        ${cell('النص الترويجي', (l.promo_len||0)?l.promo_len+'/170':'-', !!l.promo_len, {field:'النص الترويجي', loc:l.locale, src:'آبل', val:l.promo_len||0, lim:170})}
+        ${cell('الكلمات', (l.keywords_len||0)?l.keywords_len+'/100':'-', !!l.keywords_len, {field:'الكلمات المفتاحية', loc:l.locale, src:'آبل', val:l.keywords_len||0, lim:100})}
+        ${cell('الروابط', l.support_url?'موجودة':'ناقصة', !!l.support_url, {field:'الروابط', loc:l.locale, src:'آبل', val:l.support_url?1:0, lim:1})}
       </div>`;
     }).join(''));
   }
@@ -1203,6 +1214,7 @@ function storeTiles(app){
 function openApp(id){
   const app = DATA.apps.find(a=>a.id===id);
   if(!app) return;
+  window.__CURAPP = app;
   const inst = windowSum(app.play?.installs?.daily,'installs',RANGE);
   const adm = windowSum(app.admob?.daily,'amount',RANGE);
   const appRev = windowSum(app.apple?.sales?.daily,'proceeds',RANGE);
@@ -1343,6 +1355,27 @@ document.getElementById('dclose').addEventListener('click', ()=>document.getElem
 document.getElementById('sclose').addEventListener('click', ()=>document.getElementById('shots').classList.remove('on'));
 document.getElementById('shots').addEventListener('click', e=>{ if(e.target.id==='shots') e.currentTarget.classList.remove('on') });
 document.getElementById('drawer').addEventListener('click', e=>{ if(e.target.id==='drawer') e.currentTarget.classList.remove('on') });
+document.getElementById('dbody').addEventListener('click', e=>{
+  const cell = e.target.closest('.f.tap');
+  if(!cell) return;
+  const app = window.__CURAPP;
+  if(!app) return;
+  const meta = {loc:cell.dataset.loc, field:cell.dataset.field, src:cell.dataset.src,
+                val:cell.dataset.val, lim:cell.dataset.lim};
+  const id = app.id + ':' + meta.src + '_' + meta.field + '_' + meta.loc;
+  const existing = (app.findings||[]).find(f=>f.id===id);
+  const f = existing || { id, kind:'field_state', severity:'medium', layer:'',
+      owner: app.owner || 'Musa/Muse',
+      title: meta.field + ' — ' + meta.loc,
+      detail: meta.src + ' · ' + meta.field + ' · ' + meta.loc + ': ' + meta.val + (meta.lim?' من '+meta.lim:''),
+      rule: 'field present and within its limit for every language',
+      evidence: {locale: meta.loc, field: meta.field, src: meta.src, value: meta.val, limit: meta.lim},
+      app };
+  f.app = app;
+  document.getElementById('dbody').innerHTML = findingCard(f, false);
+  bindCards(document.getElementById('dbody'));
+  document.getElementById('drawer').classList.add('on');
+});
 document.getElementById('export').addEventListener('click', async ()=>{
   const payload = {dismissed:STATE.dismissed, comments:STATE.comments, pending:STATE.pending};
   try{ await navigator.clipboard.writeText(JSON.stringify(payload)); 
