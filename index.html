@@ -549,7 +549,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v93 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v94 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -1116,7 +1116,7 @@ const KIND_AR = {products_mismatch:'المنتجات غير متطابقة بي�
   installs_drop:'هبوط حاد في التثبيتات', installs_dip:'تراجع في التثبيتات', installs_unavailable:'أرقام التثبيت غير متاحة',
   revenue_drop:'هبوط في إيراد الإعلانات', revenue_dip:'تراجع في إيراد الإعلانات', admob_missing:'لا سجل إعلانات للتطبيق',
   admob_no_units:'سجل إعلانات بلا وحدات', admob_unavailable:'بيانات الإعلانات غير متاحة',
-  store_page_missing:'صفحة المتجر مو موجودة', apple_keywords_en_US:'كلمات أبل المفتاحية فارغة', crash_rate:'نسبة الكراش فوق الحد', anr_rate:'نسبة التعليق (ANR) فوق الحد'};
+  store_page_missing:'صفحة المتجر مو موجودة', store_page_unverified:'صفحة المتجر ما انقرأت', rc_products_missing:'منتجات مو مسجّلة بـ RevenueCat', apple_missing:'التطبيق مو موجود على متجر أبل', play_missing:'التطبيق مو موجود على جوجل بلاي', apple_urls:'روابط شاشات أبل ناقصة', play_desc:'وصف جوجل بلاي ناقص', apple_keywords_en_US:'كلمات أبل المفتاحية فارغة', crash_rate:'نسبة الكراش فوق الحد', anr_rate:'نسبة التعليق (ANR) فوق الحد'};
 const FIX_AR = {products_mismatch:'إنشاء المنتجات الناقصة على المتجر الناقص، ومطابقتها مع المتجر الآخر، وربطها بلوحة ريفنيو كات.',
   play_shots:'رفع عدد اللقطات للحد المطلوب (8 لكل لغة) في اللغات الناقصة.',
   apple_shots:'رفع عدد اللقطات للحد المطلوب (10 لكل لغة) في اللغات الناقصة.',
@@ -1177,8 +1177,9 @@ function findingStore(f){
 function findingTitle(f){
   const k = String(f.kind||''), ev = f.evidence || {};
   const arabic = f.title && /[\u0600-\u06FF]/.test(f.title);
-  const base = arabic ? f.title : (KIND_AR[k] || (k.indexOf('apple_')===0 ? 'حقل ناقص على متجر أبل'
-             : k.indexOf('play_')===0 ? 'حقل ناقص على جوجل بلاي' : (f.title || 'بند')));
+  const pref = !KIND_AR[k] ? Object.keys(KIND_AR).filter(x=>k.indexOf(x)===0).sort((a,b)=>b.length-a.length)[0] : null;
+  const base = arabic ? f.title : (KIND_AR[k] || (pref ? KIND_AR[pref] : (k.indexOf('apple_')===0 ? 'حقل ناقص على متجر أبل'
+             : k.indexOf('play_')===0 ? 'حقل ناقص على جوجل بلاي' : (f.title || 'بند'))));
   return base + (ev.locale ? ' · ' + ev.locale : '');
 }
 function findingDetail(f){
