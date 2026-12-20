@@ -549,7 +549,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v96 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v97 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -787,12 +787,16 @@ function worstSeverity(app){
 /* ---------- render: header + hero ---------- */
 function renderChrome(){
   const g = new Date(DATA.generated_at);
-  document.getElementById('hdr-date').textContent =
-    `${g.getDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][g.getMonth()]} · ${String(g.getHours()).padStart(2,'0')}:${String(g.getMinutes()).padStart(2,'0')}`;
+  const hm = String(g.getHours()).padStart(2,'0') + ':' + String(g.getMinutes()).padStart(2,'0');
+  document.getElementById('hdr-date').textContent = arDate(g) + ' · ' + hm;
   {
     const ageH = (Date.now() - Number(DATA.generated_at)) / 3600000;
     const pill = document.getElementById('hdr-date').closest('.stamp');
-    if(ageH > 24 && pill){ pill.classList.add('stale'); document.getElementById('hdr-date').textContent += ' · البيانات قديمة'; }
+    if(ageH > 6 && pill){
+      pill.classList.add('stale');
+      document.getElementById('hdr-date').textContent = arDate(g) + ' · ' + hm +
+        ' · البيانات عمرها ' + (ageH >= 24 ? Math.round(ageH/24) + ' يوم' : Math.round(ageH) + ' ساعة');
+    }
   }
   document.getElementById('hdr-period').textContent =
     ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+DATA.period[0].slice(5,7)-1] + ' ' + DATA.period[0].slice(8) +
