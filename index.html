@@ -544,7 +544,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v90 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v91 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -1176,6 +1176,52 @@ function findingTitle(f){
              : k.indexOf('play_')===0 ? 'حقل ناقص على جوجل بلاي' : (f.title || 'بند')));
   return base + (ev.locale ? ' · ' + ev.locale : '');
 }
+function findingDetail(f){
+  const k = String(f.kind||''), ev = f.evidence || {};
+  const loc = ev.locale ? (' (' + ev.locale + ')') : '';
+  const shot = n => (n == null ? 'العدد غير معروف' : ('العدد الحالي ' + n));
+  if(k === 'installs_drop' || k === 'installs_dip')
+    return 'تثبيتات جوجل بلاي نزلت مقابل الأيام السبعة اللي قبلها. الرقمين فوق، والفرق يبان من غير ما نعيده.';
+  if(k === 'revenue_drop' || k === 'revenue_dip')
+    return 'إيراد الإعلانات نزل مقابل الأيام السبعة اللي قبلها.';
+  if(k === 'products_mismatch')
+    return 'عدد المنتجات مختلف بين جوجل بلاي ومتجر أبل، يعني في منتج معروض بمتجر ومو معروض بالثاني.';
+  if(k === 'rc_products_missing')
+    return 'في منتجات على المتجر مو مسجّلة بمشروع RevenueCat، فأي شراء منها ما بينحسب ولا بينعطى للمشتري.';
+  if(k === 'store_page_missing' || k === 'store_page_unverified')
+    return 'صفحة التطبيق على جوجل بلاي ما رجّعت 200 بثلاث محاولات متباعدة، بينما حساب جوجل بلاي عندنا بيقول إن الإصدار موجود.';
+  if(k.indexOf('play_shots_') === 0)
+    return 'عدد شاشات جوجل بلاي أقل من المطلوب لهذه اللغة' + loc + '.';
+  if(k.indexOf('play_feature_') === 0)
+    return 'صورة العرض الرئيسية على جوجل بلاي ناقصة لهذه اللغة' + loc + '.';
+  if(k.indexOf('play_desc_') === 0)
+    return 'وصف التطبيق على جوجل بلاي ناقص لهذه اللغة' + loc + '.';
+  if(k.indexOf('apple_shots_') === 0)
+    return 'عدد شاشات متجر أبل أقل من المطلوب لهذه اللغة' + loc + '.';
+  if(k.indexOf('apple_urls_') === 0)
+    return 'روابط صور الشاشات على متجر أبل ما انقرأت لهذه اللغة' + loc + '.';
+  if(k === 'apple_missing') return 'التطبيق مو موجود على متجر أبل.';
+  if(k === 'play_missing') return 'التطبيق مو موجود على جوجل بلاي.';
+  if(k === 'admob_missing') return 'التطبيق منشور على المتجر وما له سجل AdMob، يعني ما بيحقق إيراد إعلانات.';
+  if(k === 'admob_no_units') return 'سجل AdMob موجود بس بلا وحدات إعلانية، فما في إعلان بينعرض.';
+  if(k === 'admob_unavailable') return 'تعذّرت قراءة AdMob لهذا التطبيق.';
+  if(k === 'apple_not_live') return 'التطبيق مباشر على جوجل بلاي، ونسخة أبل لسا بالمراجعة.';
+  if(k === 'apple_draft') return 'نسخة أبل مسودة داخل الحساب وما انقدّمت للمراجعة.';
+  if(k === 'apple_pending_release') return 'أبل قبلت النسخة وهي تنتظر الإصدار.';
+  if(k === 'installs_unavailable') return 'تقرير التثبيت من جوجل بلاي غير متاح لهذه الفترة.';
+  if(k.indexOf('crash') === 0 || k.indexOf('anr') === 0)
+    return 'نسبة ' + (k.indexOf('anr') === 0 ? 'التعليق (ANR)' : 'الكراش') + ' فوق حد جوجل، والأرقام فوق.';
+  return 'بند من الفحص الآلي. الأرقام المرتبطة فيه مذكورة فوق، والتفاصيل الكاملة بمصدر البند.';
+}
+function findingSource(f){
+  const k = String(f.kind||'');
+  if(k.indexOf('apple_') === 0) return 'App Store Connect API';
+  if(k.indexOf('play_') === 0) return 'Google Play Developer API';
+  if(k === 'admob_missing' || k === 'admob_no_units' || k === 'admob_unavailable') return 'AdMob API';
+  if(k.indexOf('rc_') === 0 || k.indexOf('products') === 0) return 'RevenueCat API';
+  if(k.indexOf('store_page') === 0) return 'فحص صفحة المتجر (ثلاث محاولات)';
+  return 'فحص آلي على بيانات المتاجر';
+}
 function findingNumbers(f){
   const ev = f.evidence || {}, out = [];
   if(ev.last7 != null) out.push('آخر 7 أيام: ' + ev.last7 + (f.kind.indexOf('revenue')===0 ? ' دولار' : ' تثبيت'));
@@ -1196,7 +1242,7 @@ function messageCheck(f, action, note){
   if(!action) missing.push('القرار');
   return {ok: !missing.length, missing: missing, store: st};
 }
-function decisionUrl(f, action, note){
+function decisionBody(f, action, note){
   const day = todayISO();
   const kind = action === 'dismiss' ? 'dismiss' : (action === 'انحل' ? 'solved' : 'note');
   const a = f.app || {}, st = findingStore(f), nums = findingNumbers(f);
@@ -1213,7 +1259,7 @@ function decisionUrl(f, action, note){
     '### المشكلة',
     findingTitle(f),
     '',
-    (f.detail || ''),
+    findingDetail(f),
     '',
     '### الأرقام',
     nums.length ? nums.join('\n') : 'ما في أرقام مرتبطة بهذا البند.',
@@ -1229,6 +1275,31 @@ function decisionUrl(f, action, note){
   const machine = '<!-- omar2-decision ' + JSON.stringify({package:a.package, problem:f.id, action:kind, date:day, note:note||'',
       locale:(f.evidence&&f.evidence.locale)||null, field:(f.evidence&&f.evidence.field)||null}) + ' -->';
   const body = human + '\n\n' + machine + '\n';
+  return {title: title, body: body};
+}
+const hexToBytes = h => Uint8Array.from(h.match(/.{2}/g).map(x=>parseInt(x,16)));
+async function relaySig(keyHex, msg){
+  const k = await crypto.subtle.importKey('raw', hexToBytes(keyHex), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg));
+  return [...new Uint8Array(sig)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function sendDirect(f, action, note){
+  const R = DATA.relay;
+  if(!R || !R.url || !R.key) return {error:'no_relay'};
+  const {title, body} = decisionBody(f, action, note);
+  const ts = Date.now();
+  try{
+    const sig = await relaySig(R.key, [f.id, action, ts].join('|'));
+    const r = await fetch(R.url, {method:'POST', headers:{'content-type':'application/json'},
+      body: JSON.stringify({item:f.id, action:action, title:title, body:body, ts:ts, sig:sig})});
+    const d = await r.json().catch(()=>({}));
+    if(r.ok && d.ok) return {ok:true, number:d.number, url:d.url};
+    if(r.status===409 && d.issue) return {ok:true, number:d.issue, dup:true};
+    return {error:d.error||('http_'+r.status)};
+  }catch(e){ return {error:'network'}; }
+}
+function decisionUrl(f, action, note){
+  const {title, body} = decisionBody(f, action, note);
   return 'https://github.com/' + ISSUES_REPO + '/issues/new'
     + '?title=' + encodeURIComponent(title)
     + '&body=' + encodeURIComponent(body)
@@ -1306,7 +1377,7 @@ function findingCard(f, quiet){
   const stateChip = permanentDismissed(f) ? '<span class="chip ok">أُلغي بقرارك</span>'
     : (pend ? '<span class="chip wait">جهّزت الرسالة · ' + when + '</span>' : '');
   const ready = chk.ok
-    ? `<a class="btn primary" data-act="sendfull" href="${esc(urlFull)}" target="_blank" rel="noopener">أرسل للوكيل</a>`
+    ? `<button class="btn primary" data-act="senddirect" data-fid="${esc(f.id)}">أرسل للوكيل</button><span class="sendstate" data-for="${esc(f.id)}"></span>`
     : `<span class="chip bad">ما بينرسل — ناقص: ${esc(chk.missing.join('، '))}</span>`;
   return `<div class="pcard ${dismissed?'dismissed':''}" style="--sev:${sev.c}" data-fid="${esc(f.id)}">
     <div class="edge"></div>
@@ -1319,9 +1390,9 @@ function findingCard(f, quiet){
       <h3 class="prob">${esc(findingTitle(f))}</h3>
       <div class="meta"><span class="chip">المسؤول · ${esc(ownerAr(f.owner))}</span><span class="chip">${esc(st.platform)}</span>${stateChip}</div>
       ${metricBlock(f)}
-      ${f.kind && f.kind.includes('products') ? productCompare(f.app) : `<p class="detail">${esc(shortText(f.detail))}</p>`}
+      ${f.kind && f.kind.includes('products') ? productCompare(f.app) : `<p class="detail">${esc(shortText(findingDetail(f)))}</p>`}
       <details class="evd" data-evd ${isOpen?'open':''}><summary>التفاصيل والمصدر</summary>
-        <div class="fulltext">${esc(f.detail)}</div>
+        <div class="fulltext">${esc(findingDetail(f))}</div>
         <div class="rule">${esc(f.kind && f.kind.includes('products') ? 'قارنّا المنتجات بين المتاجر الثلاثة. أي منتج ناقص من متجر واحد يظهر بالأحمر.' : f.rule)}</div>
         <div class="dest">وين يروح القرار: GitHub · ${esc(ISSUES_REPO)} ·
           <a href="${esc(issueListUrl(f))}" target="_blank" rel="noopener">افتح البند على GitHub ↗</a></div>
@@ -1470,7 +1541,21 @@ function bindCards(root){
       say('جهّزت الرسالة لـ' + ownerAr(f.owner) + ' · ' + new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));
       setTimeout(renderAll, 900);
     };
-    card.querySelector('[data-act="sendfull"]')?.addEventListener('click', ()=> mark('note'));
+    card.querySelector('[data-act="senddirect"]')?.addEventListener('click', async (e)=>{
+      const btn = e.currentTarget; const fid = btn.dataset.fid;
+      const f2 = allFindings().find(x=>x.id===fid); if(!f2) return;
+      const out = card.querySelector('.sendstate[data-for="'+fid+'"]');
+      btn.disabled = true; btn.textContent = 'عم يرسل…';
+      const r = await sendDirect(f2, 'ملاحظة', STATE.comments[fid] || '');
+      if(r.ok){ mark('note');
+        btn.textContent = 'تم الإرسال للوكيل';
+        if(out) out.textContent = ' · البند #' + r.number + (r.dup ? ' (كان مرسل)' : '');
+        STATE.issueNo = STATE.issueNo || {}; STATE.issueNo[fid] = r.number; saveState();
+      } else {
+        btn.disabled = false; btn.textContent = 'أرسل للوكيل';
+        if(out){ out.innerHTML = ' · ما وصل، <a href="'+esc(decisionUrl(f2,'ملاحظة',STATE.comments[fid]||''))+'" target="_blank" rel="noopener">افتحه على GitHub</a>'; }
+      }
+    });
     card.querySelector('[data-act="solved"]')?.addEventListener('click', ()=> mark('solved'));
     card.querySelector('[data-act="dismiss"]')?.addEventListener('click', ()=> mark('dismiss'));
     card.querySelector('[data-act="note"]')?.addEventListener('click', ()=>{
@@ -1750,7 +1835,7 @@ function openApp(id){
           <div class="hd"><span class="chip ${f.severity==='high'?'bad':f.severity==='medium'?'warn':'ok'}">${SEV[f.severity]?.ar||f.severity}</span>
           <span class="chip">المسؤول · ${esc(ownerAr(f.owner))}</span></div>
           <h3 class="prob">${esc(findingTitle(f))}</h3>
-          <p class="detail">${esc(f.detail)}</p>
+          <p class="detail">${esc(findingDetail(f))}</p>
         </div></div>`).join('') : '<div class="lnote">لا بنود مفتوحة.</div>'}
     </div>`;
   document.getElementById('drawer').classList.add('on');
@@ -1826,8 +1911,17 @@ function renderCompliance(){
     if(kind === 'stability'){
       openDetail('التعليق والكراش', vit.length
         ? `<div class="lnote">${anrN} تطبيق فوق حد التعليق (ANR) و${crashN} فوق حد الكراش، من تقارير جوجل الرسمية لآخر ٧ أيام. الحد عند جوجل 0.47٪ للتعليق و1٪ للكراش.</div>
-           <div class="kv">${vit.map(f => `<div class="kvr"><span class="k">${esc(f.app.name_ar || f.app.name)}</span><span class="v">${esc((f.short || f.detail || '').slice(0, 60))}</span></div>`).join('')}</div>`
+           <div class="kv">${vit.map(f => `<div class="kvr"><span class="k">${esc(f.app.name_ar || f.app.name)}</span><span class="v">${esc(findingTitle(f))} — ${esc(findingDetail(f))}</span><button class="btn" data-anr="${esc(f.id)}">ابعت للوكيل</button></div>`).join('')}</div>`
         : '<div class="lnote">ما في تطبيق فوق حد التعليق أو الكراش في آخر ٧ أيام.</div>');
+      setTimeout(()=>{ document.querySelectorAll('#dbody [data-anr]').forEach(btn=>{
+        btn.addEventListener('click', async ()=>{
+          const ff = allFindings().find(x=>x.id===btn.dataset.anr); if(!ff) return;
+          btn.disabled = true; btn.textContent = 'عم يرسل…';
+          const r = await sendDirect(ff, 'ملاحظة', '');
+          btn.textContent = r.ok ? ('تم · #' + r.number) : 'ما وصل — جرّب GitHub';
+          if(!r.ok) btn.disabled = false;
+        });
+      }); }, 0);
     } else if(kind === 'verify'){
       const V = DATA.verify;
       if(!V){ openDetail('فحص الأرقام', '<div class="lnote">ما في نتيجة فحص أرقام بهذا البناء.</div>'); return; }
