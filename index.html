@@ -549,7 +549,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v98 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v99 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -672,7 +672,12 @@ function arDate(v){ if(!v) return '—'; const d = new Date(v); if(isNaN(d)) ret
 
 function windowSum(daily, key, days, offset=0){
   if(!daily||!daily.length) return 0;
-  const end = new Date(DATA.period[1]+'T00:00:00Z'); end.setUTCDate(end.getUTCDate()-offset);
+  // anchor to the last day this source actually published, never the report end:
+  // Play installs lag 4 days, so a window ending at the report date would hold
+  // 3 real days and be compared with a full 7 and show a drop that never happened
+  let lastDay = '';
+  for(const r of daily) if(r.date && r.date > lastDay) lastDay = r.date;
+  const end = new Date((lastDay || DATA.period[1])+'T00:00:00Z'); end.setUTCDate(end.getUTCDate()-offset);
   const start = new Date(end); start.setUTCDate(start.getUTCDate()-(days-1));
   const s = start.toISOString().slice(0,10), e = end.toISOString().slice(0,10);
   return daily.reduce((a,r)=> (r.date>=s && r.date<=e) ? a + (Number(r[key])||0) : a, 0);
