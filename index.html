@@ -549,7 +549,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v103 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v104 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -1226,6 +1226,9 @@ function findingDetail(f){
   if(k === 'installs_unavailable') return 'تقرير التثبيت من جوجل بلاي غير متاح لهذه الفترة.';
   if(k.indexOf('crash') === 0 || k.indexOf('anr') === 0)
     return 'نسبة ' + (k.indexOf('anr') === 0 ? 'التعليق (ANR)' : 'الكراش') + ' فوق حد جوجل، والأرقام فوق.';
+  // a card handed over by another lane carries its own words: show them, not a
+  // generic sentence, so the card says what is actually wrong on its face
+  if(f.detail && String(f.detail).trim()) return String(f.detail).trim();
   return 'بند من الفحص الآلي. الأرقام المرتبطة فيه مذكورة فوق، والتفاصيل الكاملة بمصدر البند.';
 }
 function findingShort(f){
