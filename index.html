@@ -549,7 +549,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v108 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v109 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -1233,6 +1233,7 @@ function findingDetail(f){
 }
 function findingShort(f){
   const k = String(f.kind||'');
+  if(f.short && /[\u0600-\u06FF]/.test(f.short)) return f.short;
   if(k === 'store_page_missing' || k === 'store_page_unverified') return 'صفحة التطبيق ما بترد على جوجل بلاي.';
   if(k === 'products_mismatch') return 'منتجات مختلفة بين المتجرين.';
   if(k === 'rc_products_missing') return 'منتجات على المتجر مو مسجّلة بـ RevenueCat.';
