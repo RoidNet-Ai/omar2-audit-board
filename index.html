@@ -549,7 +549,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v115 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v116 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -1934,7 +1934,7 @@ function renderCompliance(){
   const anrN = vit.filter(f => f.kind === 'anr_rate').length;
   const crashN = vit.filter(f => f.kind === 'crash_rate').length;
   el.innerHTML = `<div class="chead">الامتثال والاستقرار <span class="cwhen">فحص الامتثال ${esc(C.checked_at)}</span>${
-      SP ? `<span class="cwhen">· فحص الصفحات ${esc((SP.summary||{}).checked_at || '')}</span>` : ''}</div>
+      SP ? `<span class="cwhen">· فحص الصفحات ${esc(String((SP.summary||{}).checked_at || '').slice(0,10))}</span>` : ''}</div>
     <div class="cgrid">
       ${vitSource
         ? tile('stability', vit.length ? '!' : (vitHidden ? '·' : '✓'), String(vit.length),
