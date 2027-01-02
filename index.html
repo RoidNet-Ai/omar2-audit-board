@@ -549,7 +549,7 @@ details.kvr .kd a{color:var(--accent)}
     </div>
     <div class="err" id="err"></div>
     <div style="margin-top:6px"><button id="eye" class="btn" style="font-size:11px;padding:5px 10px">إظهار</button></div>
-    <div class="note">إصدار الصفحة v127 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
+    <div class="note">إصدار الصفحة v128 · البيانات مشفّرة على الخادم. كلمة السر هي التي اخترتها لهذه اللوحة، ولا تُخزَّن في الصفحة.</div>
   </div>
 </div>
 
@@ -746,9 +746,12 @@ const OWNER = { 'Muhammad':'محمد', 'Omar 1':'عمر ١', 'Musa/Muse':'موس
 const ownerAr = o => OWNER[o] || o;
 
 /* ---------- model ---------- */
+const DEV_PAGE = 'https://play.google.com/store/apps/dev?id=4902784816999063741';
 function allFindings(){
   const out=[];
   for(const app of DATA.apps) for(const f of (app.findings||[])) out.push({...f, app});
+  for(const f of (DATA.fleet||[])) out.push({...f, fleet:true,
+    app:{name_ar:'كل التطبيقات', name:'fleet', package:'', play:{}, apple:{}, findings:[]}});
   return out;
 }
 function permanentDismissed(f){
@@ -1179,6 +1182,7 @@ function findingStore(f){
   const play = 'https://play.google.com/store/apps/details?id=' + encodeURIComponent(a.package||'');
   const appleId = (a.apple && a.apple.id) ? String(a.apple.id) : '';
   const apple = appleId ? ('https://apps.apple.com/app/id' + appleId) : '';
+  if(k.startsWith('fleet_')) return {store:'جوجل بلاي', platform:'أندرويد', url:DEV_PAGE};
   if(k.startsWith('apple_')) return {store:'متجر أبل', platform:'iOS', url:apple||play};
   if(k.startsWith('play_')) return {store:'جوجل بلاي', platform:'أندرويد', url:play};
   if(k === 'products_mismatch') return {store:'جوجل بلاي + متجر أبل', platform:'أندرويد + iOS', url:play};
@@ -1259,6 +1263,7 @@ function findingShort(f){
 }
 function findingSource(f){
   const k = String(f.kind||'');
+  if(k.indexOf('fleet_') === 0) return 'Google Play Developer API · فحص صفحة المتجر';
   if(k.indexOf('apple_') === 0) return 'App Store Connect API';
   if(k.indexOf('play_') === 0) return 'Google Play Developer API';
   if(k === 'admob_missing' || k === 'admob_no_units' || k === 'admob_unavailable') return 'AdMob API';
@@ -1279,7 +1284,7 @@ function messageCheck(f, action, note){
   const a = f.app || {}, st = findingStore(f), missing = [];
   const appName = a.name_ar || a.name || '';
   if(!appName) missing.push('اسم التطبيق');
-  if(!a.package) missing.push('معرّف الحزمة');
+  if(!a.package && !f.fleet) missing.push('معرّف الحزمة');
   if(!st.store) missing.push('المتجر');
   if(!st.url) missing.push('رابط الصفحة');
   if(!(f.title || f.kind)) missing.push('وصف المشكلة');
@@ -1427,9 +1432,9 @@ function findingCard(f, quiet){
     <div class="edge"></div>
     <div class="body">
       <div class="hd">
-        <span class="appname">${esc(f.app.name_ar || f.app.name)}</span>
-        <a class="lnk" href="${esc(st.url)}" target="_blank" rel="noopener">${esc(st.store)} ↗</a>
-        <span class="pkgline">${esc(f.app.package)}</span>
+        <span class="appname">${f.fleet ? esc((f.evidence?.count_ar||'') + ' تطبيقًا') : esc(f.app.name_ar || f.app.name)}</span>
+        <a class="lnk" href="${esc(st.url)}" target="_blank" rel="noopener">${f.fleet ? 'صفحة المطوّر' : esc(st.store)} ↗</a>
+        <span class="pkgline">${f.fleet ? 'جوجل بلاي' : esc(f.app.package)}</span>
       </div>
       <h3 class="prob">${esc(findingTitle(f))}</h3>
       <div class="meta"><span class="chip">المسؤول · ${esc(ownerAr(f.owner))}</span><span class="chip">${esc(st.platform)}</span>${stateChip}</div>
@@ -1437,6 +1442,7 @@ function findingCard(f, quiet){
       ${f.kind && f.kind.includes('products') ? productCompare(f.app) : `<p class="detail">${esc(findingShort(f))}</p>`}
       <details class="evd" data-evd ${isOpen?'open':''}><summary>التفاصيل والمصدر</summary>
         <div class="fulltext">${esc(findingDetail(f))}</div>
+        ${f.fleet ? `<div class="meta">${(f.evidence?.names||[]).map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>` : ''}
         <div class="rule">${esc(f.kind && f.kind.includes('products') ? 'قارنّا المنتجات بين المتاجر الثلاثة. أي منتج ناقص من متجر واحد يظهر بالأحمر.' : f.rule)}</div>
         <div class="dest">وين يروح القرار: GitHub · ${esc(ISSUES_REPO)} ·
           <a href="${esc(issueListUrl(f))}" target="_blank" rel="noopener">افتح البند على GitHub ↗</a></div>
